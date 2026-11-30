@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test
 class AuditEntryTest {
     @Test
     fun `should create audit entry with given event type and payload`() {
-        val entry = AuditEntry(eventType = "VISION_DETECTED", payload = "{\"crime\":\"Murder\"}")
+        val entry = AuditEntry(eventType = "VISION_DETECTED", payload = """{"crime":"Murder"}""")
 
         assertThat(entry.eventType).isEqualTo("VISION_DETECTED")
-        assertThat(entry.payload).isEqualTo("{\"crime\":\"Murder\"}")
+        assertThat(entry.payload).isEqualTo("""{"crime":"Murder"}""")
         assertThat(entry.id).isNotNull()
         assertThat(entry.recordedAt).isNotNull()
     }

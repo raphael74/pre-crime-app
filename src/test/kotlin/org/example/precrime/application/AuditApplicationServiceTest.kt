@@ -16,12 +16,12 @@ class AuditApplicationServiceTest {
     fun `logEvent should create audit entry`() {
         every { auditEntryRepository.create(any()) } returns Unit
 
-        service.logEvent("VISION_DETECTED", "{\"crime\":\"Murder\"}")
+        service.logEvent("VISION_DETECTED", """{"crime":"Murder"}""")
 
         verify {
             auditEntryRepository.create(
                 match {
-                    it.eventType == "VISION_DETECTED" && it.payload == "{\"crime\":\"Murder\"}"
+                    it.eventType == "VISION_DETECTED" && it.payload == """{"crime":"Murder"}"""
                 },
             )
         }

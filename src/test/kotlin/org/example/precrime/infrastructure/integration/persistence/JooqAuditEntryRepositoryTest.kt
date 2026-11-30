@@ -20,13 +20,13 @@ class JooqAuditEntryRepositoryTest(
         val entry1 =
             AuditEntry(
                 eventType = "CrimeForeseen",
-                payload = "{\"perpetrator\":\"Alice\"}",
+                payload = """{"perpetrator":"Alice"}""",
                 recordedAt = OffsetDateTime.now().minusMinutes(1).truncatedTo(ChronoUnit.MILLIS),
             )
         val entry2 =
             AuditEntry(
                 eventType = "PreArrestExecuted",
-                payload = "{\"perpetrator\":\"Alice\"}",
+                payload = """{"perpetrator":"Alice"}""",
                 recordedAt = OffsetDateTime.now().truncatedTo(ChronoUnit.MILLIS),
             )
 

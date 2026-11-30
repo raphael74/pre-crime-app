@@ -73,6 +73,15 @@ class JooqOutboxRepository(
             .execute()
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun deleteProcessedBefore(cutoff: OffsetDateTime): Int =
+        dsl
+            .deleteFrom(OUTBOX)
+            .where(OUTBOX.STATUS.eq(OutboxState.PROCESSED))
+            .and(OUTBOX.PROCESSED_AT.isNotNull)
+            .and(OUTBOX.PROCESSED_AT.lt(cutoff))
+            .execute()
+
     private fun Record.toOutboxRecord() =
         Outbox(
             id = get(OUTBOX.ID)!!,

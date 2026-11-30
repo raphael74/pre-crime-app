@@ -35,6 +35,16 @@ springdoc:
 precrime:
   flyway:
     clean-on-validation-error: false
+  outbox:
+    cleanup:
+      # Nightly housekeeping of PROCESSED outbox entries (cron: second minute hour day-of-month month day-of-week).
+      cron: "0 0 3 * * *"
+      retention-days: 7
+  inbox:
+    cleanup:
+      # Nightly housekeeping of processed inbox entries (cron: second minute hour day-of-month month day-of-week).
+      cron: "0 0 3 * * *"
+      retention-days: 7
 logging:
   level:
     org.jooq: INFO

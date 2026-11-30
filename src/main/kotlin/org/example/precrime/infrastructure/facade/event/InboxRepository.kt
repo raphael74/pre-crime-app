@@ -1,5 +1,6 @@
 package org.example.precrime.infrastructure.facade.event
 
+import java.time.OffsetDateTime
 import java.util.UUID
 
 interface InboxRepository {
@@ -7,4 +8,6 @@ interface InboxRepository {
         id: UUID,
         consumerGroup: String,
     ): Boolean
+
+    fun deleteProcessedBefore(cutoff: OffsetDateTime): Int
 }

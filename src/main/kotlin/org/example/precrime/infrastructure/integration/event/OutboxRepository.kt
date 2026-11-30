@@ -1,5 +1,7 @@
 package org.example.precrime.infrastructure.integration.event
 
+import java.time.OffsetDateTime
+
 interface OutboxRepository {
     fun create(event: Any): OutboxId
 
@@ -10,4 +12,6 @@ interface OutboxRepository {
     fun markAsProcessed(id: OutboxId)
 
     fun markAsInvalid(id: OutboxId)
+
+    fun deleteProcessedBefore(cutoff: OffsetDateTime): Int
 }

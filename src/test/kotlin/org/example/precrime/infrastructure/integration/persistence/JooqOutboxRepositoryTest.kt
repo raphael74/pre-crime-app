@@ -69,4 +69,30 @@ class JooqOutboxRepositoryTest {
         val pending = outboxRepository.findPendingForUpdate()
         assertThat(pending.map { it.id }).doesNotContain(id)
     }
+
+    @Test
+    fun `should delete only processed entries processed before the cutoff`() {
+        // GIVEN
+        val processedId = outboxRepository.create(PreArrestExecutedEvent(PreArrestId(), VisionId(), PerpetratorId()))
+        outboxRepository.markAsProcessed(processedId)
+        val pendingId = outboxRepository.create(PreArrestExecutedEvent(PreArrestId(), VisionId(), PerpetratorId()))
+        val invalidId = outboxRepository.create(PreArrestExecutedEvent(PreArrestId(), VisionId(), PerpetratorId()))
+        outboxRepository.markAsInvalid(invalidId)
+
+        // WHEN
+        val notOldEnough = outboxRepository.deleteProcessedBefore(OffsetDateTime.now().minusDays(7))
+
+        // THEN
+        assertThat(notOldEnough).isZero
+        assertThat(outboxRepository.findById(processedId)).isNotNull
+
+        // WHEN
+        val deleted = outboxRepository.deleteProcessedBefore(OffsetDateTime.now().plusDays(1))
+
+        // THEN
+        assertThat(deleted).isEqualTo(1)
+        assertThat(outboxRepository.findById(processedId)).isNull()
+        assertThat(outboxRepository.findById(pendingId)).isNotNull
+        assertThat(outboxRepository.findById(invalidId)).isNotNull
+    }
 }

@@ -4,6 +4,8 @@ import org.example.precrime.infrastructure.facade.event.InboxRepository
 import org.example.precrime.infrastructure.integration.persistence.jooq.tables.references.INBOX
 import org.jooq.DSLContext
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
 import java.time.OffsetDateTime
 import java.util.UUID
 
@@ -40,4 +42,11 @@ class JooqInboxRepository(
                 false
             }
     }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun deleteProcessedBefore(cutoff: OffsetDateTime): Int =
+        dsl
+            .deleteFrom(INBOX)
+            .where(INBOX.PROCESSED_AT.lt(cutoff))
+            .execute()
 }

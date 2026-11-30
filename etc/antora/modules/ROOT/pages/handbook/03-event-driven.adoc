@@ -140,6 +140,35 @@ fun onMessage(event: Any) {
 }
 ----
 
+=== Step 5: Nightly housekeeping
+
+Processed outbox entries are kept as a bounded audit trail. A nightly job deletes only `PROCESSED` rows whose
+`processed_at` timestamp is older than the configured retention period (7 days by default):
+
+[source,kotlin]
+----
+@Component
+class OutboxCleanupJob(
+    transactionManager: PlatformTransactionManager,
+    private val outboxRepository: OutboxRepository,
+    private val properties: OutboxCleanupProperties
+) {
+    @Scheduled(cron = "${precrime.outbox.cleanup.cron:0 0 3 * * *}")
+    fun cleanupProcessedOutboxEntries() {
+        val cutoff = OffsetDateTime.now().minusDays(properties.retentionDays)
+        outboxRepository.deleteProcessedBefore(cutoff)
+    }
+}
+----
+
+Set `precrime.outbox.cleanup.retention-days` to change the retention period and `precrime.outbox.cleanup.cron` to
+change the schedule. `PENDING` and `INVALID` rows are never deleted by this job.
+
+The inbox uses the same pattern. Every inbox row is already-processed idempotence state, so a nightly job deletes rows
+whose `processed_at` is older than `precrime.inbox.cleanup.retention-days` (7 days by default). Its schedule is controlled
+by `precrime.inbox.cleanup.cron`. The retention window should be longer than the maximum Kafka retry/delay period;
+redelivery of an event after its inbox row has been pruned can be processed again.
+
 == The Complete Event Chain
 
 Here is how a vision flows through the entire system:
@@ -184,13 +213,13 @@ sequenceDiagram
 | Events are never lost — they are stored in the same database transaction as the business data.
 
 | At-Least-Once Delivery
-| The outbox processor retries on failure. Combined with the inbox pattern, you get exactly-once processing.
+| The outbox processor retries on failure. Combined with the inbox pattern, duplicates are suppressed within the configured retention window.
 
 | Loose Coupling
 | Aggregates do not know about each other. They only publish events and react to events.
 
-| Audit Trail
-| The outbox table provides a record of every event that was published.
+| Bounded Audit Trail
+| The outbox table records published events; a nightly job removes `PROCESSED` entries older than the configured retention period.
 |===
 
 Now see the full flow end-to-end in xref:handbook/04-putting-it-together.adoc[Putting It All Together].

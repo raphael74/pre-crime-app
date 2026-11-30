@@ -5,6 +5,7 @@ import org.example.precrime.IntegrationTest
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
+import java.time.OffsetDateTime
 import java.util.UUID
 
 @IntegrationTest
@@ -50,5 +51,29 @@ class JooqInboxRepositoryTest(
 
         // THEN
         assertThat(result).isTrue()
+    }
+
+    @Test
+    fun `should delete entries processed before the cutoff`() {
+        // GIVEN
+        val firstId = UUID.randomUUID()
+        val secondId = UUID.randomUUID()
+        repository.insertIfNotExists(firstId, "group-a")
+        repository.insertIfNotExists(secondId, "group-b")
+
+        // WHEN
+        val notOldEnough = repository.deleteProcessedBefore(OffsetDateTime.now().minusDays(7))
+
+        // THEN
+        assertThat(notOldEnough).isZero
+        assertThat(repository.insertIfNotExists(firstId, "group-a")).isFalse
+
+        // WHEN
+        val deleted = repository.deleteProcessedBefore(OffsetDateTime.now().plusDays(1))
+
+        // THEN
+        assertThat(deleted).isEqualTo(2)
+        assertThat(repository.insertIfNotExists(firstId, "group-a")).isTrue()
+        assertThat(repository.insertIfNotExists(secondId, "group-b")).isTrue()
     }
 }

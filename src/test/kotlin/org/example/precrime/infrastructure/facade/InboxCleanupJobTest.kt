@@ -1,10 +1,12 @@
-package org.example.precrime.infrastructure.integration.event
+package org.example.precrime.infrastructure.facade
 
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
+import org.example.precrime.infrastructure.facade.event.InboxCleanupJob
+import org.example.precrime.infrastructure.facade.event.InboxCleanupProperties
 import org.example.precrime.infrastructure.facade.event.InboxRepository
 import org.junit.jupiter.api.Test
 import org.springframework.transaction.PlatformTransactionManager

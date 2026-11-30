@@ -1,6 +1,5 @@
-package org.example.precrime.infrastructure.integration.event
+package org.example.precrime.infrastructure.facade.event
 
-import org.example.precrime.infrastructure.facade.event.InboxRepository
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component

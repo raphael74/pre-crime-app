@@ -1,4 +1,4 @@
-package org.example.precrime.infrastructure.integration.event
+package org.example.precrime.infrastructure.facade.event
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.stereotype.Component

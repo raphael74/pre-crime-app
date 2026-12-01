@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient
 import org.springframework.test.web.servlet.client.RestTestClient
 import org.springframework.test.web.servlet.client.expectBody
-import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -84,7 +83,6 @@ class PreCrimeScenarioTest(
         restTestClient
             .get()
             .uri("/api/pre-crime/stats")
-            .header("Authorization", generateAuthorizationHeader("precog", "agatha"))
             .exchange()
             .expectStatus()
             .isOk
@@ -96,7 +94,6 @@ class PreCrimeScenarioTest(
         restTestClient
             .get()
             .uri("/api/pre-crime/apologies")
-            .header("Authorization", generateAuthorizationHeader("precog", "agatha"))
             .exchange()
             .expectStatus()
             .isOk
@@ -114,7 +111,6 @@ class PreCrimeScenarioTest(
             restTestClient
                 .post()
                 .uri("/api/pre-crime/vision")
-                .header("Authorization", generateAuthorizationHeader("precog", "agatha"))
                 .body(CreateVisionRequest(lastName, firstName, crimeType))
                 .exchange()
                 .expectStatus()
@@ -130,7 +126,6 @@ class PreCrimeScenarioTest(
         restTestClient
             .post()
             .uri("/api/pre-crime/arrest-executed")
-            .header("Authorization", generateAuthorizationHeader("precog", "agatha"))
             .body(ArrestExecutedRequest(preArrestId))
             .exchange()
             .expectStatus()
@@ -141,7 +136,6 @@ class PreCrimeScenarioTest(
         restTestClient
             .get()
             .uri("/api/pre-crime/arrests-pending")
-            .header("Authorization", generateAuthorizationHeader("precog", "agatha"))
             .exchange()
             .expectStatus()
             .isOk
@@ -149,9 +143,4 @@ class PreCrimeScenarioTest(
             .returnResult()
             .responseBody
             ?.toList() ?: emptyList()
-
-    private fun generateAuthorizationHeader(
-        username: String,
-        password: String,
-    ): String = "Basic " + Base64.getEncoder().encodeToString("$username:$password".toByteArray())
 }

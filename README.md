@@ -267,6 +267,20 @@ npm start
 
 The UI will be available at `http://localhost:4200` (proxied to `/api` on `localhost:8080`).
 
+### Authentication
+
+The API uses server-side sessions with cookie-based CSRF protection instead of HTTP Basic:
+
+- `POST /api/login` with form-encoded `username` and `password` establishes an `HttpOnly`, `Secure`, `SameSite=Lax`
+  `JSESSIONID` session cookie.
+- State-changing requests must send the value of the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header. Angular does this
+  automatically for requests to `/api`.
+- `POST /api/logout` invalidates the session.
+
+Development credentials default to `precog` / `agatha`. Override them with `PRECRIME_SECURITY_USERNAME` and
+`PRECRIME_SECURITY_PASSWORD`. Session cookies are marked `Secure` by default; set `PRECRIME_COOKIE_SECURE=false` only
+for a local plain-HTTP setup that does not use `localhost`.
+
 ## Documentation generated with AsciiDoc and Antora
 
 The ect/antora folder contains the developer documentation concerning Onion and DDD principles.

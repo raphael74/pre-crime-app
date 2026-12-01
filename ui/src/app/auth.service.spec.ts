@@ -2,7 +2,6 @@ import {TestBed} from '@angular/core/testing';
 import {AuthService} from './auth.service';
 import {provideHttpClient} from '@angular/common/http';
 import {HttpTestingController, provideHttpClientTesting} from '@angular/common/http/testing';
-import {UserService} from './api';
 
 describe('AuthService', () => {
     let service: AuthService;
@@ -10,12 +9,7 @@ describe('AuthService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            providers: [
-                AuthService,
-                UserService,
-                provideHttpClient(),
-                provideHttpClientTesting()
-            ]
+            providers: [AuthService, provideHttpClient(), provideHttpClientTesting()]
         });
         service = TestBed.inject(AuthService);
         httpMock = TestBed.inject(HttpTestingController);
@@ -25,50 +19,64 @@ describe('AuthService', () => {
         httpMock.verify();
     });
 
-    it('should be created', () => {
-        expect(service).toBeTruthy();
-    });
-
     it('should be unauthenticated by default', () => {
         expect(service.isAuthenticated()).toBe(false);
-        expect(service.authHeader()).toBeNull();
     });
 
-    it('should authenticate on login', () => {
-        service.login('admin', 'secret').subscribe(success => {
-            expect(success).toBe(true);
-            expect(service.isAuthenticated()).toBe(true);
-            expect(service.authHeader()).toBe('Basic YWRtaW46c2VjcmV0');
-        });
+    it('should restore an existing session', () => {
+        service.checkSession().subscribe(authenticated => expect(authenticated).toBe(true));
 
         const req = httpMock.expectOne('/api/user');
         expect(req.request.method).toBe('GET');
-        expect(req.request.headers.get('Authorization')).toBe('Basic YWRtaW46c2VjcmV0');
-        req.flush({username: 'admin'});
+        expect(req.request.withCredentials).toBe(true);
+        expect(req.request.headers.has('Authorization')).toBe(false);
+        req.flush({username: 'precog'});
+
+        expect(service.isAuthenticated()).toBe(true);
     });
 
-    it('should fail on login error', () => {
-        service.login('admin', 'wrong').subscribe(success => {
-            expect(success).toBe(false);
-            expect(service.isAuthenticated()).toBe(false);
-            expect(service.authHeader()).toBeNull();
-        });
+    it('should stay unauthenticated when there is no session', () => {
+        service.checkSession().subscribe(authenticated => expect(authenticated).toBe(false));
 
         const req = httpMock.expectOne('/api/user');
         req.error(new ErrorEvent('Unauthorized'), {status: 401});
+
+        expect(service.isAuthenticated()).toBe(false);
+    });
+
+    it('should authenticate via form login without storing credentials', () => {
+        service.login('admin', 'secret').subscribe(success => expect(success).toBe(true));
+
+        const req = httpMock.expectOne('/api/login');
+        expect(req.request.method).toBe('POST');
+        expect(req.request.body).toBe('username=admin&password=secret');
+        expect(req.request.headers.get('Content-Type')).toBe('application/x-www-form-urlencoded');
+        expect(req.request.withCredentials).toBe(true);
+        expect(req.request.headers.has('Authorization')).toBe(false);
+        req.flush({});
+
+        expect(service.isAuthenticated()).toBe(true);
+    });
+
+    it('should fail on login error', () => {
+        service.login('admin', 'wrong').subscribe(success => expect(success).toBe(false));
+
+        const req = httpMock.expectOne('/api/login');
+        req.error(new ErrorEvent('Unauthorized'), {status: 401});
+
+        expect(service.isAuthenticated()).toBe(false);
     });
 
     it('should unauthenticate on logout', () => {
         service.login('admin', 'secret').subscribe();
-        let req = httpMock.expectOne('/api/user');
-        req.flush({username: 'admin'});
+        httpMock.expectOne('/api/login').flush({});
 
         service.logout();
-        req = httpMock.expectOne('/api/logout');
+        const req = httpMock.expectOne('/api/logout');
         expect(req.request.method).toBe('POST');
+        expect(req.request.withCredentials).toBe(true);
         req.flush({});
 
         expect(service.isAuthenticated()).toBe(false);
-        expect(service.authHeader()).toBeNull();
     });
 });

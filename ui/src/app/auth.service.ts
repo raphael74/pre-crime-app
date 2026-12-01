@@ -1,48 +1,46 @@
 import {inject, Service, signal} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {catchError, map, Observable, of, tap} from 'rxjs';
-import {UserService} from './api';
+import {UserResponse} from './api';
 
 @Service()
 export class AuthService {
     private http = inject(HttpClient);
-    private userService = inject(UserService);
 
     private _isAuthenticated = signal<boolean>(false);
     isAuthenticated = this._isAuthenticated.asReadonly();
-    private _authHeader = signal<string | null>(null);
-    authHeader = this._authHeader.asReadonly();
 
-    login(username: string, password: string): Observable<boolean> {
-        const credentials = btoa(`${username}:${password}`);
-        const authHeader = `Basic ${credentials}`;
-
-        // Temporarily set header to allow the call through the interceptor
-        // Or better, we explicitly set it here for this call
-        return this.http.get<object>('/api/user', {
-            headers: {'Authorization': authHeader}
-        }).pipe(
-            tap(() => {
-                this._authHeader.set(authHeader);
-                this._isAuthenticated.set(true);
-            }),
+    checkSession(): Observable<boolean> {
+        return this.http.get<UserResponse>('/api/user', {withCredentials: true}).pipe(
+            tap(() => this._isAuthenticated.set(true)),
             map(() => true),
             catchError(() => {
-                this.clearSession();
+                this._isAuthenticated.set(false);
                 return of(false);
             })
         );
     }
 
-    logout() {
-        // We call the backend to invalidate the session.
-        // We don't necessarily wait for it to clear the local state to keep the UI snappy.
-        this.http.post('/api/logout', {}).subscribe();
-        this.clearSession();
+    login(username: string, password: string): Observable<boolean> {
+        const body = new URLSearchParams({username, password}).toString();
+
+        return this.http.post('/api/login', body, {
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            withCredentials: true
+        }).pipe(
+            tap(() => this._isAuthenticated.set(true)),
+            map(() => true),
+            catchError(() => {
+                this._isAuthenticated.set(false);
+                return of(false);
+            })
+        );
     }
 
-    private clearSession() {
-        this._authHeader.set(null);
-        this._isAuthenticated.set(false);
+    logout(): void {
+        this.http.post('/api/logout', {}, {withCredentials: true}).subscribe({
+            complete: () => this._isAuthenticated.set(false),
+            error: () => this._isAuthenticated.set(false)
+        });
     }
 }

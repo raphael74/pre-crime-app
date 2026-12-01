@@ -7,7 +7,7 @@ updates:
       interval: "daily"
     open-pull-requests-limit: 10
 
-  # Maintain dependencies for NPM (Frontend)
+  # Maintain dependencies for Yarn v1 (Frontend); Dependabot uses the "npm" ecosystem value for Yarn
   - package-ecosystem: "npm"
     directory: "/ui"
     schedule:

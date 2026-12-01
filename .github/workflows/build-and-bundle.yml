@@ -47,16 +47,19 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: ui/package-lock.json
+          cache: 'yarn'
+          cache-dependency-path: ui/yarn.lock
+
+      - name: Enable Yarn
+        run: corepack enable
 
       - name: Build Frontend
         run: |
           cd ui
-          npm ci
-          npm run generate-api
-          npm run build
-          npm test
+          yarn install --frozen-lockfile
+          yarn generate-api
+          yarn build
+          yarn test
 
       - name: Bundle Frontend into Backend
         run: |

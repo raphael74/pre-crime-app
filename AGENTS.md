@@ -40,6 +40,7 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 
 - Java 25+
 - Node.js (v22+)
+- Yarn 1.22+ (`corepack enable` uses the version pinned in `ui/package.json`)
 - Docker & Docker Compose
 
 ### Infrastructure
@@ -70,11 +71,14 @@ Navigate to the `ui` directory and start the dev server:
 
 ```bash
 cd ui
-npm install
-npm start
+yarn install
+yarn generate-api
+yarn start
 ```
 
 The UI will be available at `http://localhost:4200` (proxied to `/api` on `localhost:8080`).
+
+Other frontend commands: `yarn build`, `yarn test`, `yarn lint`, and `yarn e2e` (after `yarn e2e:install`).
 
 ## Development Conventions
 

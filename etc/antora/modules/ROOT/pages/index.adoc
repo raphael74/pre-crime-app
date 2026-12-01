@@ -22,6 +22,7 @@ The project follows the **Onion Architecture** pattern:
 
 * Java 25+
 * Node.js 22+
+* Yarn 1.22+ (`corepack enable` uses the version pinned in `ui/package.json`)
 * Docker & Docker Compose
 
 === Start Infrastructure
@@ -44,9 +45,9 @@ docker-compose up -d
 [source,bash]
 ----
 cd ui
-npm install
-npm run generate-api
-npm start
+yarn install
+yarn generate-api
+yarn start
 ----
 
 == Project Layout

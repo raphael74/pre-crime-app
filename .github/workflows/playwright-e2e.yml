@@ -23,8 +23,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: ui/package-lock.json
+          cache: 'yarn'
+          cache-dependency-path: ui/yarn.lock
+
+      - name: Enable Yarn
+        run: corepack enable
 
       - name: Download Build Artifact
         uses: actions/download-artifact@v8
@@ -35,7 +38,7 @@ jobs:
       - name: Install E2E Dependencies
         run: |
           cd ui
-          npm ci
+          yarn install --frozen-lockfile
 
       - name: Start Infrastructure (PostgreSQL + Kafka)
         run: |
@@ -57,12 +60,12 @@ jobs:
       - name: Install Playwright Browsers
         run: |
           cd ui
-          npx playwright install --with-deps chromium
+          yarn e2e:install
 
       - name: Run Playwright Tests
         run: |
           cd ui
-          npx playwright test --config=e2e/playwright.config.ts
+          yarn e2e
         env:
           BASE_URL: http://localhost:8080
 

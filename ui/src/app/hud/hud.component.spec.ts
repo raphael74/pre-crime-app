@@ -16,7 +16,7 @@ import type {Mock} from 'vitest';
 describe('HudComponent', () => {
     let component: HudComponent;
     let fixture: ComponentFixture<HudComponent>;
-    let auditServiceMock: {getLogs: Mock};
+    let auditServiceMock: { getLogs: Mock };
     let preCrimeServiceMock: {
         getStats: Mock;
         createVision: Mock;
@@ -24,8 +24,8 @@ describe('HudComponent', () => {
         getArrestsExecuted: Mock;
         getArrestsPending: Mock;
     };
-    let authServiceMock: {logout: Mock};
-    let routerMock: {navigate: Mock};
+    let authServiceMock: { logout: Mock };
+    let routerMock: { navigate: Mock };
     let statsSubject: Subject<number>;
     let auditLogsSubject: Subject<AuditEntry[]>;
 

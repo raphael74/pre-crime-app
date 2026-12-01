@@ -9,8 +9,8 @@ import type {Mock} from 'vitest';
 describe('LoginComponent', () => {
     let component: LoginComponent;
     let fixture: ComponentFixture<LoginComponent>;
-    let authServiceSpy: {login: Mock};
-    let routerSpy: {navigate: Mock};
+    let authServiceSpy: { login: Mock };
+    let routerSpy: { navigate: Mock };
 
     beforeEach(async () => {
         authServiceSpy = {login: vi.fn()};

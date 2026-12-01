@@ -6,7 +6,7 @@
         </div>
         <div class="header-actions">
             @if (backendError()) {
-            <div class="error-warning">{{ backendError() }}</div>
+                <div class="error-warning">{{ backendError() }}</div>
             }
             <div [class.critical]="backendError()" class="status-indicator">
                 System Status: {{ backendError() ? 'Critical' : 'Optimal' }}
@@ -41,7 +41,7 @@
                         name="crimeType" required>
                     <option disabled selected value="">Select Crime...</option>
                     @for (type of crimeTypes; track type) {
-                    <option [value]="type">{{ type }}</option>
+                        <option [value]="type">{{ type }}</option>
                     }
                 </select>
                 <button [disabled]="visionForm.invalid" data-testid="submit-vision-btn" type="submit">
@@ -55,30 +55,30 @@
             <h2>Pending Pre-Arrests</h2>
             <div class="apology-list">
                 @for (arrest of pendingPreArrests(); track arrest.id) {
-                <div class="apology-card arrest-card">
-                    <div class="apology-header">
-                        <span class="apology-perpetrator">{{ arrest.firstName }} {{ arrest.lastName }}</span>
-                        <span class="arrest-status">{{ arrest.status }}</span>
-                    </div>
-                    <div class="apology-breakdown">
-                        <span>Date: {{ arrest.preArrestIssuedDate | date:'medium' }}</span>
-                        <span>ID: {{ arrest.id.substring(0, 8) }}...</span>
-                        <span>Vision: {{ arrest.visionId.substring(0, 8) }}...</span>
-                    </div>
-                    <div class="apology-breakdown">
+                    <div class="apology-card arrest-card">
+                        <div class="apology-header">
+                            <span class="apology-perpetrator">{{ arrest.firstName }} {{ arrest.lastName }}</span>
+                            <span class="arrest-status">{{ arrest.status }}</span>
+                        </div>
+                        <div class="apology-breakdown">
+                            <span>Date: {{ arrest.preArrestIssuedDate | date:'medium' }}</span>
+                            <span>ID: {{ arrest.id.substring(0, 8) }}...</span>
+                            <span>Vision: {{ arrest.visionId.substring(0, 8) }}...</span>
+                        </div>
+                        <div class="apology-breakdown">
                     <span>
                             <button (click)="executePreArrest(arrest.id!)" class="pre-arrest-btn"
                                     data-testid="confirm-pre-arrest-btn"
                                     type="button">Confirm Pre-Arrest executed</button>
                     </span>
-                        <span>
+                            <span>
                             <button (click)="cancelPreArrest(arrest.id!)" class="pre-arrest-btn"
                                     data-testid="cancel-pre-arrest-btn" type="button">Cancel Pre-Arrest</button>
                     </span>
+                        </div>
                     </div>
-                </div>
                 } @empty {
-                <div class="apologies-empty">No pending Pre-Arrests...</div>
+                    <div class="apologies-empty">No pending Pre-Arrests...</div>
                 }
             </div>
         </div>
@@ -88,12 +88,12 @@
         <h2>Live Surveillance Feed (Audit Log)</h2>
         <div class="log-feed">
             @for (log of auditLogs(); track log.id?.value) {
-            <div class="log-entry">
-                [{{ log.recordedAt | date:'HH:mm:ss' }}] >> {{ log.eventType }}:
-                <pre class="log-payload">{{ formatPayload(log.payload) }}</pre>
-            </div>
+                <div class="log-entry">
+                    [{{ log.recordedAt | date:'HH:mm:ss' }}] >> {{ log.eventType }}:
+                    <pre class="log-payload">{{ formatPayload(log.payload) }}</pre>
+                </div>
             } @empty {
-            <div class="log-entry empty-state">No surveillance data available...</div>
+                <div class="log-entry empty-state">No surveillance data available...</div>
             }
         </div>
     </main>
@@ -111,19 +111,19 @@
             <h2>Executed Pre-Arrests</h2>
             <div class="apology-list">
                 @for (arrest of executedPreArrests(); track arrest.id) {
-                <div class="apology-card arrest-card">
-                    <div class="apology-header">
-                        <span class="apology-perpetrator">{{ arrest.firstName }} {{ arrest.lastName }}</span>
-                        <span class="arrest-status">{{ arrest.status }}</span>
+                    <div class="apology-card arrest-card">
+                        <div class="apology-header">
+                            <span class="apology-perpetrator">{{ arrest.firstName }} {{ arrest.lastName }}</span>
+                            <span class="arrest-status">{{ arrest.status }}</span>
+                        </div>
+                        <div class="apology-breakdown">
+                            <span>Date: {{ arrest.preArrestDate | date:'medium' }}</span>
+                            <span>ID: {{ arrest.id.substring(0, 8) }}...</span>
+                            <span>Vision: {{ arrest.visionId.substring(0, 8) }}...</span>
+                        </div>
                     </div>
-                    <div class="apology-breakdown">
-                        <span>Date: {{ arrest.preArrestDate | date:'medium' }}</span>
-                        <span>ID: {{ arrest.id.substring(0, 8) }}...</span>
-                        <span>Vision: {{ arrest.visionId.substring(0, 8) }}...</span>
-                    </div>
-                </div>
                 } @empty {
-                <div class="apologies-empty">No executed Pre-Arrests...</div>
+                    <div class="apologies-empty">No executed Pre-Arrests...</div>
                 }
             </div>
         </div>
@@ -132,26 +132,26 @@
             <h2>Pre-Emptive Apologies</h2>
             <div class="apology-list">
                 @for (apology of apologies(); track apology.id) {
-                <div class="apology-card">
-                    <div class="apology-header">
-                        <span class="apology-perpetrator">{{ apology.firstName }} {{ apology.lastName }}</span>
-                        <span [class.negative]="apology.netPayout < 0"
-                              [class.positive]="apology.netPayout >= 0"
-                              class="apology-payout">
+                    <div class="apology-card">
+                        <div class="apology-header">
+                            <span class="apology-perpetrator">{{ apology.firstName }} {{ apology.lastName }}</span>
+                            <span [class.negative]="apology.netPayout < 0"
+                                  [class.positive]="apology.netPayout >= 0"
+                                  class="apology-payout">
                                 {{ (apology.netPayout) >= 0 ? '+' : '' }}{{ apology.netPayout | currency:'USD' }}
                             </span>
+                        </div>
+                        <div class="apology-text">{{ apology.apologyText }}</div>
+                        <div class="apology-breakdown">
+                            <span>Base: ${{ apology.baseAmount }}</span>
+                            <span>Fuel: -${{ apology.jetpackFuelDeduction }}</span>
+                            <span>Halo: -${{ apology.haloRentalFee }}</span>
+                        </div>
                     </div>
-                    <div class="apology-text">{{ apology.apologyText }}</div>
-                    <div class="apology-breakdown">
-                        <span>Base: ${{ apology.baseAmount }}</span>
-                        <span>Fuel: -${{ apology.jetpackFuelDeduction }}</span>
-                        <span>Halo: -${{ apology.haloRentalFee }}</span>
-                    </div>
-                </div>
                 } @empty {
-                <div class="apologies-empty">
-                    No Apologies generated yet...
-                </div>
+                    <div class="apologies-empty">
+                        No Apologies generated yet...
+                    </div>
                 }
             </div>
         </div>

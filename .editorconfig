@@ -1,5 +1,5 @@
-# EditorConfig is used by ktlint to configure the Kotlin code style.
-# See: https://editorconfig.org and https://ktlint.github.io
+# EditorConfig defines the formatting conventions used across the project.
+# ktlint uses the Kotlin settings; see https://editorconfig.org and https://ktlint.github.io
 root = true
 
 [*]
@@ -13,3 +13,6 @@ trim_trailing_whitespace = true
 [*.{kt,kts}]
 ktlint_code_style = ktlint_official
 max_line_length = 140
+
+[*.{json,yml,yaml}]
+indent_size = 2

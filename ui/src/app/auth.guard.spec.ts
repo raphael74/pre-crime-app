@@ -5,8 +5,8 @@ import {authGuard} from './auth.guard';
 import {AuthService} from './auth.service';
 
 describe('authGuard', () => {
-    let authService: {isAuthenticated: Mock};
-    let router: {parseUrl: Mock};
+    let authService: { isAuthenticated: Mock };
+    let router: { parseUrl: Mock };
 
     beforeEach(() => {
         authService = {isAuthenticated: vi.fn()};

@@ -1,10 +1,5 @@
 import {bootstrapApplication} from '@angular/platform-browser';
-import {
-    provideHttpClient,
-    withFetch,
-    withInterceptors,
-    withXsrfConfiguration
-} from '@angular/common/http';
+import {provideHttpClient, withInterceptors, withXsrfConfiguration} from '@angular/common/http';
 import {inject, provideAppInitializer} from '@angular/core';
 import {provideRouter} from '@angular/router';
 import {firstValueFrom} from 'rxjs';

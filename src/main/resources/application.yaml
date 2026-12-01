@@ -1,15 +1,15 @@
 server:
-    servlet:
+  servlet:
     session:
       timeout: 30m
       cookie:
         http-only: true
         secure: ${PRECRIME_COOKIE_SECURE:true}
         same-site: lax
-    request:
-        header:
-            forwarded:
-                strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
 spring:
   application:
     name: pre-crime-app

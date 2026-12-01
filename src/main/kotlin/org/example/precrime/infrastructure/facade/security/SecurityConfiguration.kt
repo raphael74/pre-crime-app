@@ -110,6 +110,21 @@ class SecurityConfiguration {
                 "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
                 "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"
         }
+        permissionsPolicy {
+            policy =
+                "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), " +
+                "microphone=(), payment=(), usb=()"
+        }
+        crossOriginOpenerPolicy {
+            policy =
+                org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter.CrossOriginOpenerPolicy
+                    .SAME_ORIGIN
+        }
+        crossOriginResourcePolicy {
+            policy =
+                org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy
+                    .SAME_ORIGIN
+        }
     }
 
     @Bean

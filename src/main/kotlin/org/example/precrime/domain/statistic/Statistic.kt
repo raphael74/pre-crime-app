@@ -1,9 +1,9 @@
 package org.example.precrime.domain.statistic
 
 import org.example.precrime.domain.AggregateVersion
-import org.jmolecules.ddd.annotation.AggregateRoot
-import org.jmolecules.ddd.annotation.Identity
-import org.jmolecules.ddd.types.Identifier
+import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Identifier
+import org.example.precrime.stereotype.Identity
 import java.util.UUID
 
 @AggregateRoot

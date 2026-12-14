@@ -75,7 +75,7 @@ This is where the **business logic** lives. It has **no dependencies** on any ex
 Allowed dependencies:
 
 * Language standard library
-* DDD annotation libraries (e.g., jMolecules — these are compile-only markers)
+* DDD stereotype annotations (the project's own annotations in `org.example.precrime.stereotype` — compile-only markers)
 * Other domain classes
 
 Contains:
@@ -445,7 +445,7 @@ An **Application Service** orchestrates a use case. It coordinates aggregates, r
 
 [source,kotlin]
 ----
-@org.jmolecules.ddd.annotation.Service
+@org.example.precrime.stereotype.Service
 @Service
 @Transactional
 class OrderApplicationService(
@@ -592,7 +592,7 @@ The domain defines how to publish events:
 ----
 // Domain layer
 interface DomainEventPublisher {
-    @org.jmolecules.event.annotation.DomainEventPublisher
+    @org.example.precrime.stereotype.DomainEventPublisher
     fun publish(event: Any)
 }
 ----
@@ -607,7 +607,7 @@ class TransactionalDomainEventPublisher(
     private val outboxRepository: OutboxRepository
 ) : DomainEventPublisher {
 
-    @org.jmolecules.event.annotation.DomainEventPublisher
+    @org.example.precrime.stereotype.DomainEventPublisher
     @Transactional(propagation = Propagation.MANDATORY)
     override fun publish(event: Any) {
         outboxRepository.create(event)
@@ -619,7 +619,7 @@ The domain calls `publisher.publish(event)` without knowing whether the implemen
 
 == Enforcing Architectural Boundaries
 
-Architecture rules are only useful if they are **automatically enforced**. Tools like **ArchUnit** (with jMolecules integration) can verify that your code follows the dependency rules at build time.
+Architecture rules are only useful if they are **automatically enforced**. Tools like **ArchUnit** (driven by the project's own stereotype annotations) can verify that your code follows the dependency rules at build time.
 
 [source,kotlin]
 ----
@@ -635,22 +635,24 @@ internal class ArchitectureTest {
 
         private val DOMAIN_ALLOWED = arrayOf(
             DOMAIN_PACKAGE, "java..", "kotlin..",
-            "org.jmolecules..", "org.jetbrains.."
+            "org.example.precrime.stereotype..", "org.jetbrains.."
         )
 
         private val APPLICATION_ALLOWED = arrayOf(
             APPLICATION_PACKAGE, DOMAIN_PACKAGE,
-            "java..", "kotlin..", "org.jmolecules..", "org.jetbrains..",
+            "java..", "kotlin..", "org.example.precrime.stereotype..", "org.jetbrains..",
             "org.slf4j..", "org.springframework.stereotype..",
             "org.springframework.transaction.."
         )
     }
 
+    // The DDD and onion rules are defined directly in ArchitectureTest, driven by the
+    // stereotype annotations in org.example.precrime.stereotype (e.g. @AggregateRoot, @DomainRing).
     @ArchTest
-    val ddd: ArchRule = JMoleculesDddRules.all()
+    val ddd: ArchRule = // composite of the DDD rules defined in this test
 
     @ArchTest
-    val onion: ArchRule = JMoleculesArchitectureRules.ensureOnionSimple()
+    val onion: ArchRule = // layered architecture over the domain/application/infrastructure packages (the @DomainRing/@ApplicationRing/@InfrastructureRing rings)
 
     @ArchTest
     val domainMustBeFrameworkFree: ArchRule = noClasses()
@@ -666,14 +668,14 @@ internal class ArchitectureTest {
 
 This test runs on every build. If someone adds a Spring import to a domain class, the build fails. The rules are:
 
-* `JMoleculesDddRules.all()` — verifies aggregates, entities, value objects, events, and repositories are used correctly
-* `JMoleculesArchitectureRules.ensureOnionSimple()` — enforces the three-ring dependency structure
+* The DDD rules defined in `ArchitectureTest` — verify aggregates declare an `@Identity`, aggregates do not reference other aggregates directly, and value objects do not refer to identifiables
+* The onion rule defined in `ArchitectureTest` — enforces the three-ring dependency structure over the domain/application/infrastructure packages (`@DomainRing`, `@ApplicationRing` and `@InfrastructureRing`, applied to the packages via Java `package-info.java` files, as Kotlin cannot annotate packages)
 * Custom rules — define which packages each ring is allowed to depend on
 
 == Quick Reference
 
 |===
-| Pattern | Purpose | jMolecules Annotation
+| Pattern | Purpose | Stereotype Annotation
 
 | Value Object
 | Immutable, identity-less object defined by its attributes
@@ -717,5 +719,5 @@ This test runs on every build. If someone adds a Spring import to a domain class
 * Eric Evans, _Domain-Driven Design: Tackling Complexity in the Heart of Software_ (2003)
 * Vaughn Vernon, _Implementing Domain-Driven Design_ (2013)
 * Jeffrey Palermo, https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/[The Onion Architecture] (2008)
-* https://www.jmolecules.org/[jMolecules] — DDD and architecture annotations for the JVM
 * https://www.archunit.org/[ArchUnit] — Architecture testing for Java and Kotlin
+* The stereotype annotations in `org.example.precrime.stereotype` — DDD and onion-ring markers defined by this project

@@ -29,8 +29,7 @@
     <properties>
         <java.version>25</java.version>
         <kotlin.version>2.4.21</kotlin.version>
-        <jmolecules.version>2.1.0</jmolecules.version>
-        <jmolecules.integrations.version>0.34.0</jmolecules.integrations.version>
+        <archunit.version>1.5.1</archunit.version>
         <ktlint-maven-plugin.version>3.7.1</ktlint-maven-plugin.version>
         <detekt.version>2.0.0-alpha.7</detekt.version>
         <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
@@ -100,21 +99,6 @@
             <artifactId>jackson-module-kotlin</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.jmolecules</groupId>
-            <artifactId>jmolecules-ddd</artifactId>
-            <version>${jmolecules.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jmolecules</groupId>
-            <artifactId>jmolecules-events</artifactId>
-            <version>${jmolecules.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jmolecules</groupId>
-            <artifactId>jmolecules-onion-architecture</artifactId>
-            <version>${jmolecules.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
@@ -153,9 +137,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.jmolecules.integrations</groupId>
-            <artifactId>jmolecules-starter-test</artifactId>
-            <version>${jmolecules.integrations.version}</version>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

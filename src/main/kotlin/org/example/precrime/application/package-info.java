@@ -1,4 +1,4 @@
 @ApplicationRing
 package org.example.precrime.application;
 
-import org.jmolecules.architecture.onion.simplified.ApplicationRing;
+import org.example.precrime.stereotype.ApplicationRing;

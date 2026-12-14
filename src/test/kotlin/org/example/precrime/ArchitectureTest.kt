@@ -5,9 +5,18 @@ import com.tngtech.archunit.junit.AnalyzeClasses
 import com.tngtech.archunit.junit.ArchTest
 import com.tngtech.archunit.lang.ArchRule
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
-import org.jmolecules.archunit.JMoleculesArchitectureRules
-import org.jmolecules.archunit.JMoleculesDddRules
+import org.example.precrime.architecture.ArchitectureDddRules
+import org.example.precrime.architecture.ArchitectureOnionRules
 
+/**
+ * Architectural rules for this application, delegating to the rule factories in
+ * [org.example.precrime.architecture] the way the previous setup delegated to jMolecules'
+ * `JMoleculesDddRules` and `JMoleculesArchitectureRules`:
+ *  - [ArchitectureDddRules] verifies the DDD usage of the stereotype annotations, and
+ *  - [ArchitectureOnionRules] enforces the simplified onion (three-ring) dependency structure.
+ *
+ * The two additional rules below define which packages the domain and application packages may depend on.
+ */
 @AnalyzeClasses(
     packages = ["org.example.precrime"],
     importOptions = [ImportOption.DoNotIncludeTests::class],
@@ -18,7 +27,7 @@ internal class ArchitectureTest {
         private const val APPLICATION_PACKAGE = "..application.."
         private const val JAVA_PACKAGES = "java.."
         private const val KOTLIN_PACKAGES = "kotlin.."
-        private const val JMOLECULES_PACKAGES = "org.jmolecules.."
+        private const val STEREOTYPE_PACKAGE = "org.example.precrime.stereotype.."
         private const val JETBRAINS_PACKAGES = "org.jetbrains.."
         private const val SLF4J_PACKAGES = "org.slf4j.."
         private const val SPRING_STEREOTYPE_PACKAGES = "org.springframework.stereotype.."
@@ -28,7 +37,7 @@ internal class ArchitectureTest {
             arrayOf(
                 JAVA_PACKAGES,
                 KOTLIN_PACKAGES,
-                JMOLECULES_PACKAGES,
+                STEREOTYPE_PACKAGE,
                 JETBRAINS_PACKAGES,
             )
 
@@ -50,10 +59,10 @@ internal class ArchitectureTest {
     }
 
     @ArchTest
-    val ddd: ArchRule = JMoleculesDddRules.all()
+    val ddd: ArchRule = ArchitectureDddRules.all()
 
     @ArchTest
-    val onion: ArchRule = JMoleculesArchitectureRules.ensureOnionSimple()
+    val onion: ArchRule = ArchitectureOnionRules.ensureOnion()
 
     @ArchTest
     val domainShouldNotDependOnFrameworks: ArchRule =

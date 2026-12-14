@@ -1,6 +1,6 @@
 package org.example.precrime.domain.audit
 
-import org.jmolecules.ddd.annotation.Repository
+import org.example.precrime.stereotype.Repository
 
 @Repository
 interface AuditEntryRepository {

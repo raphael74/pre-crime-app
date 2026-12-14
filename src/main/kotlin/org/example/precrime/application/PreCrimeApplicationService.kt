@@ -17,12 +17,12 @@ import org.example.precrime.domain.vision.CrimeType
 import org.example.precrime.domain.vision.VisionFactory
 import org.example.precrime.domain.vision.VisionId
 import org.example.precrime.domain.vision.VisionRepository
-import org.jmolecules.event.annotation.DomainEventHandler
+import org.example.precrime.stereotype.DomainEventHandler
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-@org.jmolecules.ddd.annotation.Service
+@org.example.precrime.stereotype.Service
 @Service
 @Transactional
 class PreCrimeApplicationService(

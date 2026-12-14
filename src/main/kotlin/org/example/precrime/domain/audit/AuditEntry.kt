@@ -1,8 +1,8 @@
 package org.example.precrime.domain.audit
 
-import org.jmolecules.ddd.annotation.AggregateRoot
-import org.jmolecules.ddd.annotation.Identity
-import org.jmolecules.ddd.types.Identifier
+import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Identifier
+import org.example.precrime.stereotype.Identity
 import java.time.OffsetDateTime
 import java.util.UUID
 

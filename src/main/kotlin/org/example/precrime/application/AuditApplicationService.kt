@@ -2,12 +2,12 @@ package org.example.precrime.application
 
 import org.example.precrime.domain.audit.AuditEntry
 import org.example.precrime.domain.audit.AuditEntryRepository
-import org.jmolecules.event.annotation.DomainEventHandler
+import org.example.precrime.stereotype.DomainEventHandler
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-@org.jmolecules.ddd.annotation.Service
+@org.example.precrime.stereotype.Service
 @Service
 @Transactional
 class AuditApplicationService(

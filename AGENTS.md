@@ -11,7 +11,8 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 - **Frontend**: Angular 22 with a "HUD" (Heads-Up Display) aesthetic.
 - **Architecture**:
   - **Onion Architecture**: Strict separation between `domain`, `application`, and `infrastructure` layers.
-  - **DDD**: Uses jMolecules for DDD primitives (Aggregates, Entities, Value Objects, Domain Events).
+  - **DDD**: Defines its own stereotype annotations in `org.example.precrime.stereotype` for DDD primitives
+    (Aggregates, Entities, Value Objects, Domain Events).
   - **Event-Driven**: Kafka is used for asynchronous communication between aggregates.
   - **Reliability**: Implements the **Transactional Outbox Pattern** to ensure domain events are published to Kafka
     only after successful database transactions.
@@ -31,7 +32,7 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 | **Frameworks**       | Spring Boot, Angular               |
 | **Persistence**      | PostgreSQL 18, jOOQ, Flyway        |
 | **Messaging**        | Kafka 4.2.0, Apicurio Registry     |
-| **Testing**          | JUnit 5, ArchUnit, jMolecules-test |
+| **Testing**          | JUnit 5, ArchUnit                  |
 | **Containerization** | Docker Compose                     |
 
 ## Building and Running
@@ -82,10 +83,10 @@ Other frontend commands: `yarn build`, `yarn test`, `yarn lint`, and `yarn e2e` 
 
 ## Development Conventions
 
-- **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** and **jMolecules** in
-  `ArchitectureTest.kt`.
+- **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** (using the stereotype annotations in
+  `org.example.precrime.stereotype`) in `ArchitectureTest.kt`.
 - **Domain First**: Business logic resides strictly in the `domain` package and should have no dependencies on external
-  frameworks (except jMolecules annotations).
+  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`).
 - **Type-Safe SQL**: All database interactions use **jOOQ**. Do not use raw strings for queries if possible.
 - **Reliable Messaging**: Never publish directly to Kafka from the application service. Use `DomainEventPublisher`,
   which persists events to the `outbox` table within the same transaction.

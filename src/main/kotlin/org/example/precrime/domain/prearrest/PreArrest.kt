@@ -4,11 +4,11 @@ import org.example.precrime.domain.AggregateVersion
 import org.example.precrime.domain.DomainEventPublisher
 import org.example.precrime.domain.perpetrator.PerpetratorId
 import org.example.precrime.domain.vision.VisionId
-import org.jmolecules.ddd.annotation.AggregateRoot
-import org.jmolecules.ddd.annotation.Identity
-import org.jmolecules.ddd.annotation.ValueObject
-import org.jmolecules.ddd.types.Identifier
-import org.jmolecules.event.annotation.DomainEvent
+import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.DomainEvent
+import org.example.precrime.stereotype.Identifier
+import org.example.precrime.stereotype.Identity
+import org.example.precrime.stereotype.ValueObject
 import java.time.OffsetDateTime
 import java.util.UUID
 

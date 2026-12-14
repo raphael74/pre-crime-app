@@ -1,6 +1,6 @@
 package org.example.precrime.domain.prearrest
 
-import org.jmolecules.ddd.annotation.Repository
+import org.example.precrime.stereotype.Repository
 
 @Repository
 interface PreArrestRepository {

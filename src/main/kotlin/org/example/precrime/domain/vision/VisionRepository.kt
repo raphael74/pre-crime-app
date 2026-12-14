@@ -1,6 +1,6 @@
 package org.example.precrime.domain.vision
 
-import org.jmolecules.ddd.annotation.Repository
+import org.example.precrime.stereotype.Repository
 
 @Repository
 interface VisionRepository {

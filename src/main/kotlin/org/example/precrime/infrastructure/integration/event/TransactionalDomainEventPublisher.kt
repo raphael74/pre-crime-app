@@ -12,7 +12,7 @@ class TransactionalDomainEventPublisher(
 ) : DomainEventPublisher {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    @org.jmolecules.event.annotation.DomainEventPublisher
+    @org.example.precrime.stereotype.DomainEventPublisher
     @Transactional(propagation = Propagation.MANDATORY)
     override fun publish(event: Any) {
         if (event is Iterable<*>) {

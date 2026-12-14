@@ -1,6 +1,6 @@
 package org.example.precrime.domain
 
-import org.jmolecules.ddd.annotation.ValueObject
+import org.example.precrime.stereotype.ValueObject
 
 @ValueObject
 @JvmInline

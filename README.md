@@ -8,8 +8,8 @@ modern Kotlin/Spring Boot backend and an Angular frontend. It is themed around a
 The project demonstrates:
 
 - **Onion Architecture**: Strict separation between `domain`, `application`, and `infrastructure` layers.
-- **DDD Patterns**: Implementation of Aggregates, Entities, Value Objects, Domain Events, and Repositories using *
-  *jMolecules**.
+- **DDD Patterns**: Implementation of Aggregates, Entities, Value Objects, Domain Events, and Repositories using
+  the project's own stereotype annotations in `org.example.precrime.stereotype`.
 - **Event-Driven Communication**: Using **Kafka** for asynchronous communication between aggregates.
 - **Transactional Outbox Pattern**: Ensuring reliable event delivery without distributed transactions.
 - **OpenAPI-First**: API-first development with generated DTOs and Controller interfaces for both Backend and Frontend.
@@ -151,7 +151,8 @@ erDiagram
 ### Onion Architecture
 
 The project follows the **Onion Architecture** pattern, ensuring that the core domain is independent of external
-concerns. This is enforced using **jMolecules** annotations and **ArchUnit**.
+concerns. This is enforced using the project's own stereotype annotations (`org.example.precrime.stereotype`) and
+**ArchUnit**.
 
 ```mermaid
 flowchart TD
@@ -219,7 +220,7 @@ sequenceDiagram
 | **Frontend**         | Angular 22, TypeScript, Vanilla CSS      |
 | **Persistence**      | PostgreSQL 18, jOOQ, Flyway              |
 | **Messaging**        | Kafka 4.2.0                              |
-| **Testing**          | JUnit 5, ArchUnit, jMolecules-test       |
+| **Testing**          | JUnit 5, ArchUnit                        |
 | **Code Quality**     | detekt, ktlint                           |
 | **Containerization** | Docker Compose                           |
 
@@ -297,10 +298,10 @@ npx antora antora-playbook.yml
 
 ## Development Conventions
 
-- **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** and **jMolecules** in
-  `ArchitectureTest.kt`.
+- **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** (using the stereotype annotations in
+  `org.example.precrime.stereotype`) in `ArchitectureTest.kt`.
 - **Domain First**: Business logic resides strictly in the `domain` package and should have no dependencies on external
-  frameworks (except jMolecules annotations).
+  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`).
 - **Type-Safe SQL**: All database interactions use **jOOQ**.
 - **Reliable Messaging**: Never publish directly to Kafka from the application service. Use `DomainEventPublisher`,
   which persists events to the `outbox` table within the same transaction.

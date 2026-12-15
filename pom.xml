@@ -28,7 +28,7 @@
     </scm>
     <properties>
         <java.version>25</java.version>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <jmolecules.version>2.1.0</jmolecules.version>
         <jmolecules.integrations.version>0.34.0</jmolecules.integrations.version>
         <ktlint-maven-plugin.version>3.7.1</ktlint-maven-plugin.version>

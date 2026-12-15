@@ -173,7 +173,7 @@ flowchart TD
 
     subgraph Application["Application Ring"]
         direction TB
-        AppService["@Service (Orchestration)"]
+        AppService["@ApplicationService (Orchestration)"]
         EventHandler["@DomainEventHandler (Side Effects)"]
     end
 
@@ -184,6 +184,7 @@ flowchart TD
         DE["@DomainEvent"]
         Rep["@Repository (Interface)"]
         Fact["@Factory"]
+        DomSvc["@DomainService"]
     end
 
     Infrastructure --> Application

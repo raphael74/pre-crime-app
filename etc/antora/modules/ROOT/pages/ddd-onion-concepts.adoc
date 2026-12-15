@@ -422,7 +422,7 @@ A **Domain Service** contains business logic that does not naturally fit inside 
 
 [source,kotlin]
 ----
-@Service
+@DomainService
 class ShippingCostCalculator(
     private val shippingRateRepository: ShippingRateRepository
 ) {
@@ -445,7 +445,7 @@ An **Application Service** orchestrates a use case. It coordinates aggregates, r
 
 [source,kotlin]
 ----
-@org.example.precrime.stereotype.Service
+@org.example.precrime.stereotype.ApplicationService
 @Service
 @Transactional
 class OrderApplicationService(
@@ -539,7 +539,7 @@ graph LR
     Aggregate -->|persisted by| Repo["@Repository: OrderRepository"]
     Aggregate -->|created by| Factory["@Factory: OrderFactory"]
     Aggregate -->|uses| Publisher["DomainEventPublisher"]
-    Event -->|consumed by| AppSvc["@Service: ApplicationService"]
+    Event -->|consumed by| AppSvc["@ApplicationService: ApplicationService"]
     AppSvc -->|orchestrates| Aggregate
 
     Factory -.->|creates| Aggregate
@@ -699,11 +699,11 @@ This test runs on every build. If someone adds a Spring import to a domain class
 
 | Domain Service
 | Business logic that spans multiple aggregates or involves external domain data
-| `@Service`
+| `@DomainService`
 
 | Application Service
 | Use case orchestration; coordinates aggregates, repositories, and services
-| `@Service` + `@Transactional`
+| `@ApplicationService` + `@Transactional`
 
 | Factory
 | Encapsulates complex aggregate creation logic

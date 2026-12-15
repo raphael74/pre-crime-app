@@ -30,7 +30,8 @@ class StereotypeAnnotationTest {
                 Identity::class.java to 0,
                 Identifier::class.java to 0,
                 Repository::class.java to 0,
-                Service::class.java to 0,
+                ApplicationService::class.java to 0,
+                DomainService::class.java to 0,
             )
 
         expectedPriorities.forEach { (type, expectedPriority) ->
@@ -88,18 +89,19 @@ class StereotypeAnnotationTest {
             listOf(
                 AggregateRoot::class.java,
                 ApplicationRing::class.java,
+                ApplicationService::class.java,
                 Association::class.java,
                 DomainEvent::class.java,
                 DomainEventHandler::class.java,
                 DomainEventPublisher::class.java,
                 DomainRing::class.java,
+                DomainService::class.java,
                 Entity::class.java,
                 Externalized::class.java,
                 Factory::class.java,
                 Identity::class.java,
                 InfrastructureRing::class.java,
                 Repository::class.java,
-                Service::class.java,
                 Stereotype::class.java,
                 ValueObject::class.java,
             )
@@ -120,9 +122,11 @@ class StereotypeAnnotationTest {
         val annotationTypes =
             listOf(
                 AggregateRoot::class.java,
+                ApplicationService::class.java,
                 Association::class.java,
                 DomainEvent::class.java,
                 DomainRing::class.java,
+                DomainService::class.java,
                 Entity::class.java,
                 Identity::class.java,
                 Stereotype::class.java,
@@ -144,8 +148,10 @@ class StereotypeAnnotationTest {
 
         listOf(
             AggregateRoot::class.java,
+            ApplicationService::class.java,
             DomainEvent::class.java,
             DomainRing::class.java,
+            DomainService::class.java,
             Entity::class.java,
             ValueObject::class.java,
         ).forEach { type ->

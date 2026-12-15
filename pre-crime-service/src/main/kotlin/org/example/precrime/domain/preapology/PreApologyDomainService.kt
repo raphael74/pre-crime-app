@@ -3,9 +3,9 @@ package org.example.precrime.domain.preapology
 import org.example.precrime.domain.perpetrator.PerpetratorId
 import org.example.precrime.domain.prearrest.PreArrestId
 import org.example.precrime.domain.vision.CrimeType
-import org.example.precrime.stereotype.Service
+import org.example.precrime.stereotype.DomainService
 
-@Service
+@DomainService
 class PreApologyDomainService(
     private val preApologyLetterService: PreApologyLetterService,
 ) {

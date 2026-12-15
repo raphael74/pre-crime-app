@@ -9,4 +9,4 @@ package org.example.precrime.stereotype
 @Target(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS)
 @MustBeDocumented
 @Stereotype(priority = 0)
-annotation class Service
+annotation class DomainService

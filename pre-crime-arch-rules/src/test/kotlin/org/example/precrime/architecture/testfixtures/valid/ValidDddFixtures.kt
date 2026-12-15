@@ -2,11 +2,15 @@ package org.example.precrime.architecture.testfixtures.valid
 
 import org.example.precrime.stereotype.AggregateRoot
 import org.example.precrime.stereotype.Association
+import org.example.precrime.stereotype.DomainRing
 import org.example.precrime.stereotype.Entity
 import org.example.precrime.stereotype.Identifiable
 import org.example.precrime.stereotype.Identifier
 import org.example.precrime.stereotype.Identity
 import org.example.precrime.stereotype.ValueObject
+
+@DomainRing
+object DomainRingMarker
 
 data class ValidId(
     val value: String,

@@ -629,48 +629,63 @@ Architecture rules are only useful if they are **automatically enforced**. Tools
 )
 internal class ArchitectureTest {
 
-    companion object {
-        private const val DOMAIN_PACKAGE = "..domain.."
-        private const val APPLICATION_PACKAGE = "..application.."
-
-        private val DOMAIN_ALLOWED = arrayOf(
-            DOMAIN_PACKAGE, "java..", "kotlin..",
-            "org.example.precrime.stereotype..", "org.jetbrains.."
-        )
-
-        private val APPLICATION_ALLOWED = arrayOf(
-            APPLICATION_PACKAGE, DOMAIN_PACKAGE,
-            "java..", "kotlin..", "org.example.precrime.stereotype..", "org.jetbrains..",
-            "org.slf4j..", "org.springframework.stereotype..",
-            "org.springframework.transaction.."
-        )
-    }
-
-    // The DDD and onion rules are defined directly in ArchitectureTest, driven by the
-    // stereotype annotations in org.example.precrime.stereotype (e.g. @AggregateRoot, @DomainRing).
+    // All rules are delegated to the reusable rule factories in org.example.precrime.architecture,
+    // driven by the stereotype annotations in org.example.precrime.stereotype.
     @ArchTest
-    val ddd: ArchRule = // composite of the DDD rules defined in this test
+    val ddd: ArchRule = ArchitectureDddRules.all()
 
     @ArchTest
-    val onion: ArchRule = // layered architecture over the domain/application/infrastructure packages (the @DomainRing/@ApplicationRing/@InfrastructureRing rings)
+    val onion: ArchRule = ArchitectureOnionRules.ensureOnion()
 
     @ArchTest
-    val domainMustBeFrameworkFree: ArchRule = noClasses()
-        .that().resideInAPackage(DOMAIN_PACKAGE)
-        .should().dependOnClassesThat().resideOutsideOfPackages(*DOMAIN_ALLOWED)
+    val domainShouldNotDependOnFrameworks: ArchRule =
+        ArchitectureOnionRules.domainShouldNotDependOnFrameworks()
 
     @ArchTest
-    val applicationMustOnlyDependOnDomain: ArchRule = noClasses()
-        .that().resideInAPackage(APPLICATION_PACKAGE)
-        .should().dependOnClassesThat().resideOutsideOfPackages(*APPLICATION_ALLOWED)
+    val applicationShouldOnlyDependOnDomainAndLimitedSpring: ArchRule =
+        ArchitectureOnionRules.applicationShouldOnlyDependOnDomainAndLimitedSpring()
 }
 ----
 
 This test runs on every build. If someone adds a Spring import to a domain class, the build fails. The rules are:
 
-* The DDD rules defined in `ArchitectureTest` — verify aggregates declare an `@Identity`, aggregates do not reference other aggregates directly, and value objects do not refer to identifiables
-* The onion rule defined in `ArchitectureTest` — enforces the three-ring dependency structure over the domain/application/infrastructure packages (`@DomainRing`, `@ApplicationRing` and `@InfrastructureRing`, carried by a small Kotlin marker type in each ring package, as Kotlin cannot annotate packages)
-* Custom rules — define which packages each ring is allowed to depend on
+* `ArchitectureDddRules.all()` — verify aggregates declare an `@Identity`, aggregates do not reference other aggregates directly, value objects do not refer to identifiables, and stereotyped types reside in the onion ring matching their stereotype annotation (see <<Stereotypes belong to specific rings>>)
+* `ArchitectureOnionRules.ensureOnion()` — enforces the three-ring dependency structure over the domain/application/infrastructure packages (`@DomainRing`, `@ApplicationRing` and `@InfrastructureRing`, carried by a small Kotlin marker type in each ring package, as Kotlin cannot annotate packages)
+* The onion package-dependency rules in `ArchitectureOnionRules` (`domainShouldNotDependOnFrameworks`, `applicationShouldOnlyDependOnDomainAndLimitedSpring`, also bundled as `ArchitectureOnionRules.all()`) — refine the ring structure with the concrete libraries each ring may use: the domain may only depend on itself plus Java/Kotlin, the stereotype annotations and JetBrains annotations; the application additionally on SLF4J and the Spring stereotype/transaction annotations. Because these rules live in the reusable `pre-crime-arch-rules` module, other services following the same `..domain..`/`..application..` package layout can apply them unchanged — or adapt the package patterns and additionally allowed packages via the rules' parameters.
+
+=== Stereotypes belong to specific rings
+
+The onion rule above controls which ring may _depend on_ which other ring. The DDD rule
+`stereotypedTypesShouldResideInMatchingRing` (part of `ArchitectureDddRules.all()`) complements it by controlling
+where a stereotyped type may be _declared_: a type carrying a class-level stereotype annotation must live in the
+ring that stereotype belongs to.
+
+[cols="1,3"]
+|===
+| Required ring | Stereotype annotations
+
+| Domain (`@DomainRing`)
+| `@AggregateRoot`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`, `@Factory`, `@DomainService`
+
+| Application (`@ApplicationRing`)
+| `@ApplicationService`
+|===
+
+For example, an aggregate root declared in the application package fails the build with:
+
+----
+Type o.e.p.a.Order is annotated with @AggregateRoot, @Entity but defined in the Application ring instead of the Domain ring!
+----
+
+Ring membership is resolved exactly as in the onion rule: a type-level ring annotation on the type itself takes
+precedence over the package marker, and a package marker covers its sub-packages until a closer marker appears.
+A stereotyped type to which no ring marker applies at all also violates the rule — it belongs to _no_ ring, so it
+cannot be in the right one. Note that `@Repository` is bound to the domain ring: it annotates the repository
+_interface_ defined in the domain; the infrastructure implementation does not carry the annotation.
+
+Field- and function-level stereotypes are deliberately not ring-bound, because they legitimately occur on members
+of types in several rings: `@Identity` and `@Association` on domain types, `@DomainEventHandler` on application
+services, and `@DomainEventPublisher` on both the domain publisher interface and its infrastructure implementation.
 
 == Quick Reference
 

@@ -14,6 +14,93 @@ class ArchitectureOnionRulesTest {
     }
 
     @Test
+    fun `valid onion fixtures should pass all onion rules`() {
+        ArchitectureOnionRules.all().check(importPackage(VALID_PACKAGE))
+    }
+
+    @Test
+    fun `valid onion fixtures should pass the domain dependency rule`() {
+        ArchitectureOnionRules.domainShouldNotDependOnFrameworks().check(importPackage(VALID_PACKAGE))
+    }
+
+    @Test
+    fun `valid onion fixtures should pass the application dependency rule`() {
+        ArchitectureOnionRules.applicationShouldOnlyDependOnDomainAndLimitedSpring().check(importPackage(VALID_PACKAGE))
+    }
+
+    @Test
+    fun `domain depending on a framework should violate the domain dependency rule`() {
+        assertViolates(
+            ArchitectureOnionRules.domainShouldNotDependOnFrameworks(),
+            importPackage(DOMAIN_DEPENDS_FRAMEWORK_PACKAGE),
+            "DomainClass",
+            "FrameworkClass",
+        )
+    }
+
+    @Test
+    fun `domain depending on application should violate the domain dependency rule`() {
+        assertViolates(
+            ArchitectureOnionRules.domainShouldNotDependOnFrameworks(),
+            importPackage(DOMAIN_ACCESS_APPLICATION_PACKAGE),
+            "DomainClass",
+            "ApplicationClass",
+        )
+    }
+
+    @Test
+    fun `domain dependency rule should pass when the framework package is additionally allowed`() {
+        ArchitectureOnionRules
+            .domainShouldNotDependOnFrameworks(
+                additionallyAllowedPackages =
+                    arrayOf(
+                        "org.example.precrime.architecture.testfixtures.onioninvalid.domaindependsframework.framework..",
+                    ),
+            ).check(importPackage(DOMAIN_DEPENDS_FRAMEWORK_PACKAGE))
+    }
+
+    @Test
+    fun `application depending on a framework should violate the application dependency rule`() {
+        assertViolates(
+            ArchitectureOnionRules.applicationShouldOnlyDependOnDomainAndLimitedSpring(),
+            importPackage(APPLICATION_DEPENDS_FRAMEWORK_PACKAGE),
+            "ApplicationClass",
+            "FrameworkClass",
+        )
+    }
+
+    @Test
+    fun `application depending on infrastructure should violate the application dependency rule`() {
+        assertViolates(
+            ArchitectureOnionRules.applicationShouldOnlyDependOnDomainAndLimitedSpring(),
+            importPackage(APPLICATION_ACCESS_INFRASTRUCTURE_PACKAGE),
+            "ApplicationClass",
+            "InfrastructureClass",
+        )
+    }
+
+    @Test
+    fun `application dependency rule should pass when the framework package is additionally allowed`() {
+        ArchitectureOnionRules
+            .applicationShouldOnlyDependOnDomainAndLimitedSpring(
+                additionallyAllowedPackages =
+                    arrayOf(
+                        "org.example.precrime.architecture.testfixtures.onioninvalid.applicationdependsframework.framework..",
+                    ),
+            ).check(importPackage(APPLICATION_DEPENDS_FRAMEWORK_PACKAGE))
+    }
+
+    @Test
+    fun `domain depending on a framework should violate the composite onion rules`() {
+        assertViolates(
+            ArchitectureOnionRules.all(),
+            importPackage(DOMAIN_DEPENDS_FRAMEWORK_PACKAGE),
+            "DomainClass",
+            "FrameworkClass",
+        )
+    }
+
+    @Test
     fun `domain accessing application should violate the onion rule`() {
         assertViolates(
             ArchitectureOnionRules.ensureOnion(),
@@ -96,5 +183,9 @@ class ArchitectureOnionRulesTest {
             "org.example.precrime.architecture.testfixtures.onioninvalid.domainaccessapplicationfromsubpackage"
         const val TYPE_LEVEL_PRECEDENCE_PACKAGE =
             "org.example.precrime.architecture.testfixtures.onioninvalid.typelevelprecedence"
+        const val DOMAIN_DEPENDS_FRAMEWORK_PACKAGE =
+            "org.example.precrime.architecture.testfixtures.onioninvalid.domaindependsframework"
+        const val APPLICATION_DEPENDS_FRAMEWORK_PACKAGE =
+            "org.example.precrime.architecture.testfixtures.onioninvalid.applicationdependsframework"
     }
 }

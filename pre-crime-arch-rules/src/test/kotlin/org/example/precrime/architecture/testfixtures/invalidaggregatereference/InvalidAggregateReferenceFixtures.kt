@@ -1,9 +1,13 @@
 package org.example.precrime.architecture.testfixtures.invalidaggregatereference
 
 import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.DomainRing
 import org.example.precrime.stereotype.Entity
 import org.example.precrime.stereotype.Identifiable
 import org.example.precrime.stereotype.Identity
+
+@DomainRing
+object DomainRingMarker
 
 @AggregateRoot
 class ReferencedAggregate(

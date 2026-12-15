@@ -35,6 +35,25 @@ class ArchitectureDddRulesTest {
     }
 
     @Test
+    fun `valid fixtures should pass the ring rule`() {
+        ArchitectureDddRules
+            .stereotypedTypesShouldResideInMatchingRing()
+            .check(importPackage(VALID_PACKAGE))
+    }
+
+    @Test
+    fun `ring-valid fixtures should pass the ring rule`() {
+        ArchitectureDddRules
+            .stereotypedTypesShouldResideInMatchingRing()
+            .check(importPackage(VALID_RING_PACKAGE))
+    }
+
+    @Test
+    fun `ring-valid fixtures should pass all ddd rules`() {
+        ArchitectureDddRules.all().check(importPackage(VALID_RING_PACKAGE))
+    }
+
+    @Test
     fun `aggregate and entity without identity should violate the identity rule`() {
         assertViolates(
             ArchitectureDddRules.annotatedEntitiesAndAggregatesNeedToHaveAnIdentity(),
@@ -67,6 +86,47 @@ class ArchitectureDddRulesTest {
             "EntityReferencingAggregate.referenced",
             "PlainIdentifiableReferencingAggregate.referenced",
             "Rather use an identifier reference or Association",
+        )
+    }
+
+    @Test
+    fun `stereotyped types in the wrong ring should violate the ring rule`() {
+        assertViolates(
+            ArchitectureDddRules.stereotypedTypesShouldResideInMatchingRing(),
+            importPackage(INVALID_RING_PACKAGE),
+            // Domain stereotypes declared in the application ring
+            "AggregateInApplicationRing",
+            "EntityInApplicationRing",
+            "ValueObjectInApplicationRing",
+            "DomainEventInApplicationRing",
+            "ExternalizedEventInApplicationRing",
+            "RepositoryInApplicationRing",
+            "FactoryInApplicationRing",
+            "DomainServiceInApplicationRing",
+            "instead of the Domain ring",
+            // Application stereotype declared in the domain and infrastructure rings
+            "ApplicationServiceInDomainRing",
+            "ApplicationServiceInInfrastructureRing",
+            // Domain stereotypes declared in the infrastructure ring
+            "AggregateInInfrastructureRing",
+            "DomainServiceInInfrastructureRing",
+            // Type-level ring annotation takes precedence over the package marker
+            "TypeLevelMisplacedAggregate",
+            // Stereotyped types without any ring marker
+            "AggregateWithoutRing",
+            "ApplicationServiceWithoutRing",
+            "no onion ring at all",
+        )
+    }
+
+    @Test
+    fun `stereotyped types in the wrong ring should violate the composite rule`() {
+        assertViolates(
+            ArchitectureDddRules.all(),
+            importPackage(INVALID_RING_PACKAGE),
+            "AggregateInApplicationRing",
+            "ApplicationServiceInDomainRing",
+            "no onion ring at all",
         )
     }
 
@@ -111,5 +171,7 @@ class ArchitectureDddRulesTest {
             "org.example.precrime.architecture.testfixtures.invalidaggregatereference"
         const val INVALID_VALUE_OBJECT_PACKAGE =
             "org.example.precrime.architecture.testfixtures.invalidvalueobject"
+        const val VALID_RING_PACKAGE = "org.example.precrime.architecture.testfixtures.ringvalid"
+        const val INVALID_RING_PACKAGE = "org.example.precrime.architecture.testfixtures.invalidring"
     }
 }

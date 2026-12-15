@@ -144,57 +144,6 @@
         </dependency>
     </dependencies>
 
-    <!--
-      Some third-party POMs (e.g. org.flywaydb:flyway-parent) declare their own repositories. Maven then tries to
-      fetch plugin-prefix metadata from them during the build, which fails with HTTP 401 and pollutes the build log.
-      We never consume artifacts from these repositories, so override them here as disabled to keep the build quiet.
-    -->
-    <repositories>
-        <repository>
-            <id>flyway-community-db-support</id>
-            <url>https://maven.pkg.github.com/flyway/flyway-community-db-support</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>MavenFeed</id>
-            <url>https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>spring-libs-milestone</id>
-            <url>https://repo.spring.io/libs-milestone</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </repository>
-    </repositories>
-
-    <pluginRepositories>
-        <pluginRepository>
-            <id>spring-libs-milestone</id>
-            <url>https://repo.spring.io/libs-milestone</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </pluginRepository>
-    </pluginRepositories>
-
     <build>
         <finalName>pre-crime-app</finalName>
         <sourceDirectory>${project.basedir}/src/main/kotlin</sourceDirectory>

@@ -24,7 +24,7 @@ jobs:
       - name: Lint Kotlin (ktlint)
         run: |
           chmod +x mvnw
-          ./mvnw -B ktlint:check
+          ./mvnw -B validate
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -46,8 +46,8 @@ jobs:
 
       - name: Bundle Frontend into Backend
         run: |
-          mkdir -p app/src/main/resources/static
-          cp -r pre-crime-gui/dist/precrime-ui/browser/* app/src/main/resources/static/
+          mkdir -p pre-crime-service/src/main/resources/static
+          cp -r pre-crime-gui/dist/precrime-ui/browser/* pre-crime-service/src/main/resources/static/
 
       - name: Build Backend JAR and Run Tests
         run: |
@@ -58,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: pre-crime-app
-          path: app/target/pre-crime-app.jar
+          path: pre-crime-service/target/pre-crime-app.jar
           if-no-files-found: error
           retention-days: 14
 

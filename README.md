@@ -273,7 +273,7 @@ Build/test all modules: `./mvnw verify`
 
 Backend-only tests: `./mvnw -pl pre-crime-service -am test`
 
-Lint: `./mvnw ktlint:check` (auto-fix with `./mvnw ktlint:format`)
+Lint: `./mvnw validate` (auto-fix with `./mvnw com.github.gantsign.maven:ktlint-maven-plugin:format`)
 
 ### Frontend
 
@@ -329,6 +329,7 @@ npx antora antora-playbook.yml
   using the `openapi-generator-maven-plugin`.
 - **Kotlin Style**: Use idiomatic Kotlin (data classes, expressions, null safety).
 - **Kotlin Linting**: Formatting and code style are enforced by **ktlint** through `ktlint-maven-plugin` (bound to the
-  Maven `validate` phase and configured in `.editorconfig`). Run `./mvnw ktlint:check` to verify, or
-  `./mvnw ktlint:format` to auto-fix violations.
+  Maven `validate` phase and configured in `.editorconfig`). Run `./mvnw validate` to verify (the
+  `ktlint:` prefix does not resolve from the root aggregator, as the plugin is declared per-module), or
+  `./mvnw com.github.gantsign.maven:ktlint-maven-plugin:format` to auto-fix violations.
 

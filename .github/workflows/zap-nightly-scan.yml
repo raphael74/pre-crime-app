@@ -43,8 +43,8 @@ jobs:
 
       - name: Bundle Frontend into Backend
         run: |
-          mkdir -p app/src/main/resources/static
-          cp -r pre-crime-gui/dist/precrime-ui/browser/* app/src/main/resources/static/
+          mkdir -p pre-crime-service/src/main/resources/static
+          cp -r pre-crime-gui/dist/precrime-ui/browser/* pre-crime-service/src/main/resources/static/
 
       - name: Build Backend JAR
         run: |
@@ -59,7 +59,7 @@ jobs:
 
       - name: Start Backend
         run: |
-          java -jar target/pre-crime-app.jar --spring.profiles.active=local > backend.log 2>&1 &
+          java -jar pre-crime-service/target/pre-crime-app.jar --spring.profiles.active=local > backend.log 2>&1 &
           for _ in $(seq 1 60); do
             if curl -sf http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
               echo "Backend is ready"

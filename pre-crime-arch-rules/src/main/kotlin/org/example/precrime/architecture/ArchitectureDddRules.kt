@@ -117,43 +117,43 @@ object ArchitectureDddRules {
             }
         }
     }
-}
 
-/** A type is an identifiable when it is annotated as an aggregate root/entity or implements [Identifiable]. */
-private fun JavaClass.isAnnotatedIdentifiable(): Boolean =
-    isMetaAnnotatedWith(AggregateRoot::class.java) || isMetaAnnotatedWith(Entity::class.java)
+    /** A type is an identifiable when it is annotated as an aggregate root/entity or implements [Identifiable]. */
+    private fun JavaClass.isAnnotatedIdentifiable(): Boolean =
+        isMetaAnnotatedWith(AggregateRoot::class.java) || isMetaAnnotatedWith(Entity::class.java)
 
-private fun JavaClass.isIdentifiable(): Boolean = isAnnotatedIdentifiable() || isAssignableTo(Identifiable::class.java)
+    private fun JavaClass.isIdentifiable(): Boolean = isAnnotatedIdentifiable() || isAssignableTo(Identifiable::class.java)
 
-private fun JavaClass.isValueObject(): Boolean = isMetaAnnotatedWith(ValueObject::class.java)
+    private fun JavaClass.isValueObject(): Boolean = isMetaAnnotatedWith(ValueObject::class.java)
 
-private fun JavaClass.isIdentifier(): Boolean = isAssignableTo(Identifier::class.java)
+    private fun JavaClass.isIdentifier(): Boolean = isAssignableTo(Identifier::class.java)
 
-/** Whether this field holds an aggregate root, directly or as a collection/map element type. */
-private fun JavaField.isAggregateReference(): Boolean {
-    if (rawType.isMetaAnnotatedWith(AggregateRoot::class.java)) {
-        return true
-    }
-    val fieldType = type
-    return fieldType is JavaParameterizedType &&
-        fieldType.flattenedTypeArguments().any { it.toErasure().isMetaAnnotatedWith(AggregateRoot::class.java) }
-}
-
-private fun JavaParameterizedType.flattenedTypeArguments(): List<JavaType> {
-    val raw = toErasure()
-    val unwrap =
-        raw.isAssignableTo(Collection::class.java) || raw.isAssignableTo(Map::class.java)
-    return actualTypeArguments.flatMap { argument ->
-        if (unwrap && argument is JavaParameterizedType) argument.flattenedTypeArguments() else listOf(argument)
-    }
-}
-
-private fun nonSyntheticNonStaticField() =
-    describedPredicate<JavaField>("are non-synthetic, non-static fields") { field ->
-        !field.modifiers.contains(JavaModifier.STATIC) && !field.modifiers.contains(JavaModifier.SYNTHETIC)
+    /** Whether this field holds an aggregate root, directly or as a collection/map element type. */
+    private fun JavaField.isAggregateReference(): Boolean {
+        if (rawType.isMetaAnnotatedWith(AggregateRoot::class.java)) {
+            return true
+        }
+        val fieldType = type
+        return fieldType is JavaParameterizedType &&
+            fieldType.flattenedTypeArguments().any { it.toErasure().isMetaAnnotatedWith(AggregateRoot::class.java) }
     }
 
-private fun ownerMatches(
-    description: String,
-    condition: (JavaClass) -> Boolean,
-) = describedPredicate<JavaField>(description) { field -> condition(field.owner) }
+    private fun JavaParameterizedType.flattenedTypeArguments(): List<JavaType> {
+        val raw = toErasure()
+        val unwrap =
+            raw.isAssignableTo(Collection::class.java) || raw.isAssignableTo(Map::class.java)
+        return actualTypeArguments.flatMap { argument ->
+            if (unwrap && argument is JavaParameterizedType) argument.flattenedTypeArguments() else listOf(argument)
+        }
+    }
+
+    private fun nonSyntheticNonStaticField() =
+        describedPredicate<JavaField>("are non-synthetic, non-static fields") { field ->
+            !field.modifiers.contains(JavaModifier.STATIC) && !field.modifiers.contains(JavaModifier.SYNTHETIC)
+        }
+
+    private fun ownerMatches(
+        description: String,
+        condition: (JavaClass) -> Boolean,
+    ) = describedPredicate<JavaField>(description) { field -> condition(field.owner) }
+}

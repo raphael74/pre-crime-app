@@ -1140,10 +1140,10 @@
   resolved "https://registry.npmjs.org/@nestjs/axios/-/axios-4.0.1.tgz"
   integrity sha512-68pFJgu+/AZbWkGu65Z3r55bTsCPlgyKaV4BSG8yUAD72q1PPuyVRgUwFv6BxdnibTUHlyxm06FmYWNC+bjN7A==
 
-"@nestjs/common@11.2.3":
-  version "11.2.3"
-  resolved "https://registry.npmjs.org/@nestjs/common/-/common-11.2.3.tgz"
-  integrity sha512-obdauJXHfthhepbV+LpGe88OeBlR/Kw9lwjLo0Utzc//agoLXYb9DUGhPQWtm81IpBWMv+19eiwcve9MsBZwXA==
+"@nestjs/common@11.2.12":
+  version "11.2.12"
+  resolved "https://registry.yarnpkg.com/@nestjs/common/-/common-11.2.12.tgz#3055cd5bcebe568648b4df71279a65e01c00c942"
+  integrity sha512-MEhkx87c5yx4hXo1Hm+Mt5CMdY/unJ9cYrcyWss6QyzRDcpiZ6WTTEG35nGM6Ib//YZ487Rdcp5oVYzCbz9/CQ==
   dependencies:
     uid "2.0.2"
     file-type "21.3.4"
@@ -1151,10 +1151,10 @@
     load-esm "1.0.3"
     tslib "2.8.1"
 
-"@nestjs/core@11.2.3":
-  version "11.2.3"
-  resolved "https://registry.npmjs.org/@nestjs/core/-/core-11.2.3.tgz"
-  integrity sha512-vkA9/Ja0Z3hvqXErSa+HaxrfF+cNXthNFi8VPNEKVli4rMd009yExAl0gLmko/Kf8peDXr72u1RN+j9Da2ukHg==
+"@nestjs/core@11.2.12":
+  version "11.2.12"
+  resolved "https://registry.yarnpkg.com/@nestjs/core/-/core-11.2.12.tgz#77a2ad94926f1639ee945c58f0b8706e7381a664"
+  integrity sha512-PEhw6Fn98YwxiCkeoDrdzSocagMHCm4ZklK4hv+bXECeK2lOzHdKXPDAHGjFNcFXYtZpAn0KXL4P+W1d8S2X5w==
   dependencies:
     uid "2.0.2"
     fast-safe-stringify "2.1.1"
@@ -1171,15 +1171,15 @@
     consola "^2.15.0"
     node-fetch "^2.6.1"
 
-"@openapitools/openapi-generator-cli@^2.44.0":
-  version "2.44.0"
-  resolved "https://registry.npmjs.org/@openapitools/openapi-generator-cli/-/openapi-generator-cli-2.44.0.tgz"
-  integrity sha512-syMqQSv0l3uhNae9k5ypHJrafN2CH5We9f6IZR0qOdfjqOskVqsGHAIInP403ZnjFXDCk8gSgZI23KsPHJ2noQ==
+"@openapitools/openapi-generator-cli@^2.44.1":
+  version "2.44.1"
+  resolved "https://registry.yarnpkg.com/@openapitools/openapi-generator-cli/-/openapi-generator-cli-2.44.1.tgz#f646da44878723828cafc0941e24e560bf036d31"
+  integrity sha512-EtYxT+xbahnK/tKTod6CSn/k8NZtHsU1AVv3J4an1/F69fvMiGM9fVyZIK/ByiQMMO2Pmq4TkMrsCgyBVx8STQ==
   dependencies:
     "@inquirer/select" "1.3.3"
     "@nestjs/axios" "4.0.1"
-    "@nestjs/common" "11.2.3"
-    "@nestjs/core" "11.2.3"
+    "@nestjs/common" "11.2.12"
+    "@nestjs/core" "11.2.12"
     "@nuxtjs/opencollective" "0.3.2"
     axios "^1.20.0"
     chalk "4.1.2"
@@ -1187,8 +1187,8 @@
     compare-versions "6.1.1"
     concurrently "^10.0.5"
     console.table "0.10.0"
-    fs-extra "11.4.0"
-    glob "14.0.4"
+    fs-extra "11.4.1"
+    glob "14.0.9"
     proxy-agent "8.0.3"
     reflect-metadata "0.2.2"
     rxjs "7.8.2"
@@ -2733,10 +2733,10 @@ form-data@^4.0.6:
     hasown "^2.0.4"
     mime-types "^2.1.35"
 
-fs-extra@11.4.0:
-  version "11.4.0"
-  resolved "https://registry.npmjs.org/fs-extra/-/fs-extra-11.4.0.tgz"
-  integrity sha512-EQsFzMUJkCKGr1ePqlYADkIUmHW1s3ZXr5Yqy6wbGrfUCphpl2maM/kyOIRA2HpP3AaFQTZXD4ldjek+nccddA==
+fs-extra@11.4.1:
+  version "11.4.1"
+  resolved "https://registry.yarnpkg.com/fs-extra/-/fs-extra-11.4.1.tgz#6a01ca80008eacf3ca1ffde5ef79088f68203a5a"
+  integrity sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==
   dependencies:
     graceful-fs "^4.2.0"
     jsonfile "^6.0.1"
@@ -2814,12 +2814,12 @@ glob-parent@^6.0.2:
   dependencies:
     is-glob "^4.0.3"
 
-glob@14.0.4:
-  version "14.0.4"
-  resolved "https://registry.npmjs.org/glob/-/glob-14.0.4.tgz"
-  integrity sha512-mMiwNKoJZ4HAIRVJxotO6LsNRReA30gQwP9E2/p94tfLv+jygCNpKDjhhSL6OLY6LE371EZm5EAf7RpYuUqlsw==
+glob@14.0.9:
+  version "14.0.9"
+  resolved "https://registry.yarnpkg.com/glob/-/glob-14.0.9.tgz#be87ef7a3dbf685daa142223d1df18bfb8587566"
+  integrity sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==
   dependencies:
-    minimatch "^11.0.5"
+    minimatch "^11.0.8"
     minipass "^7.1.3"
     path-scurry "^3.0.0"
 
@@ -3308,6 +3308,14 @@ minimatch@^11.0.1, minimatch@^11.0.5:
   version "11.0.10"
   resolved "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz"
   integrity sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==
+  dependencies:
+    "@isaacs/nonrecursive-glob-match" "^1.1.0"
+    brace-expansion "^5.0.12"
+
+minimatch@^11.0.8:
+  version "11.0.13"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.13.tgz#71d15b63ab3c587fff66f3bbdd4cd23a7b80479d"
+  integrity sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==
   dependencies:
     "@isaacs/nonrecursive-glob-match" "^1.1.0"
     brace-expansion "^5.0.12"

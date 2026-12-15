@@ -12,11 +12,6 @@
     <name>pre-crime-stereotype</name>
     <description>DDD/Onion stereotype annotations for the Pre-Crime application</description>
 
-    <properties>
-        <kotlin.version>2.5.0</kotlin.version>
-    </properties>
-
-
     <packaging>jar</packaging>
 
     <dependencies>

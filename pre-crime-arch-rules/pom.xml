@@ -12,11 +12,6 @@
     <name>pre-crime-arch-rules</name>
     <description>Reusable ArchUnit rules for the Pre-Crime DDD/Onion architecture</description>
 
-    <properties>
-        <kotlin.version>2.5.0</kotlin.version>
-    </properties>
-
-
     <packaging>jar</packaging>
 
     <dependencies>

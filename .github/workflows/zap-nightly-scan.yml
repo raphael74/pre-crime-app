@@ -29,22 +29,22 @@ jobs:
         with:
           node-version: '24'
           cache: 'yarn'
-          cache-dependency-path: ui/yarn.lock
+          cache-dependency-path: pre-crime-gui/yarn.lock
 
       - name: Enable Yarn
         run: corepack enable
 
       - name: Build Frontend
         run: |
-          cd ui
+          cd pre-crime-gui
           yarn install --frozen-lockfile
           yarn generate-api
           yarn build
 
       - name: Bundle Frontend into Backend
         run: |
-          mkdir -p src/main/resources/static
-          cp -r ui/dist/precrime-ui/browser/* src/main/resources/static/
+          mkdir -p app/src/main/resources/static
+          cp -r pre-crime-gui/dist/precrime-ui/browser/* app/src/main/resources/static/
 
       - name: Build Backend JAR
         run: |

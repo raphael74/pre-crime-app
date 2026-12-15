@@ -9,7 +9,7 @@ The project demonstrates:
 
 - **Onion Architecture**: Strict separation between `domain`, `application`, and `infrastructure` layers.
 - **DDD Patterns**: Implementation of Aggregates, Entities, Value Objects, Domain Events, and Repositories using
-  the project's own stereotype annotations in `org.example.precrime.stereotype`.
+  the project's own stereotype annotations in `org.example.precrime.stereotype` (module `pre-crime-stereotype`).
 - **Event-Driven Communication**: Using **Kafka** for asynchronous communication between aggregates.
 - **Transactional Outbox Pattern**: Ensuring reliable event delivery without distributed transactions.
 - **OpenAPI-First**: API-first development with generated DTOs and Controller interfaces for both Backend and Frontend.
@@ -37,43 +37,50 @@ classDiagram
     direction LR
     class Vision {
         VisionId id
+        AggregateVersion version
         PerpetratorId perpetratorId
         CrimeType crimeType
-        LocalDateTime foreseenAt
+        OffsetDateTime foreseenAt
     }
     class PreArrest {
         PreArrestId id
+        AggregateVersion version
         VisionId visionId
         PerpetratorId perpetratorId
-        OffsetDateTime preArrestIssueDate
+        OffsetDateTime preArrestIssuedDate
         OffsetDateTime preArrestDate
         PreArrestStatus status
     }
     class PreApology {
         PreApologyId id
-        VisionId visionId
+        PreArrestId preArrestId
         PerpetratorId perpetratorId
         Compensation compensation
         ApologyLetter apologyLetter
+        OffsetDateTime createdAt
     }
     class Perpetrator {
         PerpetratorId id
+        AggregateVersion version
         String firstName
         String lastName
     }
     class Statistic {
         StatisticId id
+        AggregateVersion version
         Int totalCrimesPrevented
     }
     class AuditEntry {
         AuditEntryId id
         String eventType
+        String payload
+        OffsetDateTime recordedAt
     }
 
     Vision ..> Perpetrator: references
     PreArrest ..> Vision: references
     PreArrest ..> Perpetrator: references
-    PreApology ..> Vision: references
+    PreApology ..> PreArrest: references
     PreApology ..> Perpetrator: references
 ```
 
@@ -92,7 +99,7 @@ erDiagram
         bigint version
         uuid perpetrator_id FK
         varchar crime_type
-        timestamp foreseen_at
+        timestamptz foreseen_at
     }
     pre_arrest {
         uuid id PK
@@ -191,37 +198,49 @@ The following sequence diagram illustrates the event-driven flow between aggrega
 ```mermaid
 sequenceDiagram
     participant P as Vision (Precog)
+    participant O as Outbox (DB)
+    participant K as Kafka (Event Bus)
     participant L as Pre-Arrest (Law)
     participant A as Pre-Apology
     participant S as Statistic
-    participant K as Kafka (Event Bus)
     Note over P: Crime Foreseen
-    P ->> K: CrimeForeseen Event
-    K -->> L: Consume CrimeForeseen
-    Note over L: Initiate Pre-Arrest (Pending)
+    P ->> O: CrimeForeseenEvent persisted in same transaction
+    O ->> K: Relay CrimeForeseenEvent
+    K -->> L: Consume CrimeForeseenEvent (creates Pre-Arrest as PENDING)
 
     alt Confirmed
-        L ->> K: PreArrestExecuted Event
-        K -->> S: Consume PreArrestExecuted
-        Note over S: Record Prevention (Stats)
-        K -->> A: Consume PreArrestExecuted
-        Note over A: Generate Apology & Billing
-        A ->> K: PreApologyIssued Event
+        L ->> O: PreArrestExecutedEvent persisted in same transaction
+        O ->> K: Relay PreArrestExecutedEvent
+        K -->> L: Consume PreArrestExecutedEvent (application handler)
+        L ->> S: Record Prevention (Stats)
+        L ->> A: Generate Apology & Billing
+        A ->> O: PreApologyIssuedEvent persisted in same transaction
+        O ->> K: Relay PreApologyIssuedEvent
     else Cancelled
-        L ->> K: PreArrestCancelled Event
+        L ->> O: PreArrestCancelledEvent persisted in same transaction
+        O ->> K: Relay PreArrestCancelledEvent
     end
+    Note over K: All events are also consumed by the audit service (separate consumer group, inbox-deduplicated)
 ```
+
+## Maven Modules
+
+- `pre-crime-parent`: Root aggregator POM (Spring Boot parent, shared version properties).
+- `pre-crime-stereotype`: DDD/Onion stereotype annotations and marker interfaces.
+- `pre-crime-arch-rules`: Reusable ArchUnit rule definitions for the project's DDD/Onion stereotypes.
+- `pre-crime-service`: Spring Boot backend (domain, application, infrastructure); packaged as `pre-crime-app.jar`.
+- `pre-crime-gui`: Angular frontend (directory `pre-crime-gui/`, npm package `precrime-ui`; Maven `pom` wrapper, built with Yarn/Angular).
 
 ## Technical Stack
 
 | Component            | Technology                               |
 |----------------------|------------------------------------------|
-| **Backend**          | Kotlin 2.4.0, Java 25, Spring Boot 4.0.6 |
+| **Backend**          | Kotlin 2.5.0, Java 25, Spring Boot 4.2.0 |
 | **Frontend**         | Angular 22, TypeScript, Vanilla CSS      |
 | **Persistence**      | PostgreSQL 18, jOOQ, Flyway              |
-| **Messaging**        | Kafka 4.2.0                              |
-| **Testing**          | JUnit 5, ArchUnit                        |
-| **Code Quality**     | detekt, ktlint                           |
+| **Messaging**        | Kafka 4.3.1                              |
+| **Testing**          | JUnit 5, ArchUnit, AssertJ, MockK        |
+| **Code Quality**     | ktlint                                   |
 | **Containerization** | Docker Compose                           |
 
 ## Building and Running
@@ -230,7 +249,7 @@ sequenceDiagram
 
 - Java 25+
 - Node.js (v22+)
-- Yarn 1.22+ (`corepack enable` uses the version pinned in `ui/package.json`)
+- Yarn 1.22+ (`corepack enable` uses the version pinned in `pre-crime-gui`)
 - Docker & Docker Compose
 
 ### Infrastructure
@@ -239,29 +258,29 @@ Start the database and Kafka:
 
 ```bash
 cd docker
-docker-compose up -d
+docker compose up -d
 ```
 
 ### Backend
 
-Run the Spring Boot application:
+Run the Spring Boot application (from the repo root):
 
 ```bash
-./mvnw spring-boot:run
+./mvnw -pl pre-crime-service spring-boot:run
 ```
 
-Tests: `./mvnw test`
+Build/test all modules: `./mvnw verify`
+
+Backend-only tests: `./mvnw -pl pre-crime-service -am test`
 
 Lint: `./mvnw ktlint:check` (auto-fix with `./mvnw ktlint:format`)
 
-Static analysis: `./mvnw verify` (runs **detekt**; HTML report at `target/detekt.html`, SARIF at `target/detekt.sarif`)
-
 ### Frontend
 
-The frontend features a "HUD" (Heads-Up Display) aesthetic. Navigate to the `ui` directory and start the dev server:
+The frontend features a "HUD" (Heads-Up Display) aesthetic. Navigate to the `pre-crime-gui` directory and start the dev server:
 
 ```bash
-cd ui
+cd pre-crime-gui
 yarn install
 yarn generate-api
 yarn start
@@ -287,12 +306,13 @@ for a local plain-HTTP setup that does not use `localhost`.
 
 ## Documentation generated with AsciiDoc and Antora
 
-The ect/antora folder contains the developer documentation concerning Onion and DDD principles.
+The `etc/antora` folder contains the developer documentation concerning Onion and DDD principles.
 
 To generate the Antora html documentation just run:
 
 ```bash
 cd etc/antora/playbooks
+npm install
 npx antora antora-playbook.yml
 ```
 
@@ -301,7 +321,7 @@ npx antora antora-playbook.yml
 - **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** (using the stereotype annotations in
   `org.example.precrime.stereotype`) in `ArchitectureTest.kt`.
 - **Domain First**: Business logic resides strictly in the `domain` package and should have no dependencies on external
-  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`).
+  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`, provided by the `pre-crime-stereotype` module).
 - **Type-Safe SQL**: All database interactions use **jOOQ**.
 - **Reliable Messaging**: Never publish directly to Kafka from the application service. Use `DomainEventPublisher`,
   which persists events to the `outbox` table within the same transaction.
@@ -311,7 +331,4 @@ npx antora antora-playbook.yml
 - **Kotlin Linting**: Formatting and code style are enforced by **ktlint** through `ktlint-maven-plugin` (bound to the
   Maven `validate` phase and configured in `.editorconfig`). Run `./mvnw ktlint:check` to verify, or
   `./mvnw ktlint:format` to auto-fix violations.
-- **Kotlin Static Analysis**: Code smells and potential bugs are detected by **detekt** (configured in `detekt.yml`,
-  supplemental to detekt's default rule set). It is bound to the Maven `verify` phase, so `./mvnw verify` fails the
-  build on findings. The CI pipeline runs it in the `Static Analysis (detekt)` step and uploads the report as a build
-  artifact.
+

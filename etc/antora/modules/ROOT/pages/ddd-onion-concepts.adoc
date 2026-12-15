@@ -669,7 +669,7 @@ internal class ArchitectureTest {
 This test runs on every build. If someone adds a Spring import to a domain class, the build fails. The rules are:
 
 * The DDD rules defined in `ArchitectureTest` — verify aggregates declare an `@Identity`, aggregates do not reference other aggregates directly, and value objects do not refer to identifiables
-* The onion rule defined in `ArchitectureTest` — enforces the three-ring dependency structure over the domain/application/infrastructure packages (`@DomainRing`, `@ApplicationRing` and `@InfrastructureRing`, applied to the packages via Java `package-info.java` files, as Kotlin cannot annotate packages)
+* The onion rule defined in `ArchitectureTest` — enforces the three-ring dependency structure over the domain/application/infrastructure packages (`@DomainRing`, `@ApplicationRing` and `@InfrastructureRing`, carried by a small Kotlin marker type in each ring package, as Kotlin cannot annotate packages)
 * Custom rules — define which packages each ring is allowed to depend on
 
 == Quick Reference

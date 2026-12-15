@@ -8,7 +8,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - precrime-data:/var/lib/postgresql
+      - precrime-db-data:/var/lib/postgresql
       - ./db:/docker-entrypoint-initdb.d
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U postgres -d precrime" ]
@@ -38,7 +38,7 @@ services:
       KAFKA_SASL_ENABLED_MECHANISMS: PLAIN
       KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf"
     volumes:
-      - kafka-data:/var/lib/kafka/data
+      - precrime-kafka-data:/var/lib/kafka/data
       - ./kafka/kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf
     healthcheck:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:19092" ]
@@ -48,5 +48,5 @@ services:
       start_period: 10s
 
 volumes:
-  precrime-data:
-  kafka-data:
+  precrime-db-data:
+  precrime-kafka-data:

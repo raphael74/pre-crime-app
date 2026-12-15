@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="PreCrimeApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
     <option name="ACTIVE_PROFILES" value="local" />
-    <module name="pre-crime-app" />
+    <module name="pre-crime-service" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="org.example.precrime.PreCrimeApplication" />
     <extension name="net.ashald.envfile">
       <option name="IS_ENABLED" value="false" />

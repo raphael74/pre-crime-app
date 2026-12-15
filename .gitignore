@@ -1,4 +1,5 @@
 target/
+app/src/main/resources/static/
 src/main/resources/static/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

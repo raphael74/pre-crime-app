@@ -7,21 +7,30 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 
 - **Purpose**: Demonstrate clean architecture, reliable event-driven communication (Transactional Outbox), and modern
   tech stacks.
-- **Backend**: Kotlin 2.3.20, Java 25, Spring Boot 4.0.5.
+- **Backend**: Kotlin 2.5.0, Java 25, Spring Boot 4.2.0.
 - **Frontend**: Angular 22 with a "HUD" (Heads-Up Display) aesthetic.
 - **Architecture**:
   - **Onion Architecture**: Strict separation between `domain`, `application`, and `infrastructure` layers.
-  - **DDD**: Uses jMolecules for DDD primitives (Aggregates, Entities, Value Objects, Domain Events).
+  - **DDD**: Defines its own stereotype annotations in `org.example.precrime.stereotype` (module `pre-crime-stereotype`) for DDD
+    primitives (Aggregates, Entities, Value Objects, Domain Events).
   - **Event-Driven**: Kafka is used for asynchronous communication between aggregates.
   - **Reliability**: Implements the **Transactional Outbox Pattern** to ensure domain events are published to Kafka
     only after successful database transactions.
+
+## Maven Modules
+
+- `pre-crime-parent`: Root aggregator POM (Spring Boot parent, shared version properties).
+- `pre-crime-stereotype`: DDD/Onion stereotype annotations and marker interfaces (no Spring dependency); unit-tested in `StereotypeAnnotationTest`.
+- `pre-crime-arch-rules`: Reusable ArchUnit rule definitions for the project's DDD/Onion stereotypes; unit-tested against fixture packages in its own module.
+- `pre-crime-service`: Spring Boot backend (domain, application, infrastructure), packaged as `pre-crime-app.jar`. Depends on `pre-crime-stereotype` and uses `pre-crime-arch-rules` in tests.
+- `pre-crime-gui`: Angular frontend (Maven `pom` wrapper; built with Yarn/Angular).
 
 ## Core Aggregates
 
 1. **Precog Division**: Responsible for foreseeing future crimes and recording prevention statistics.
 2. **Law Enforcement Unit**: Responsible for executing "pre-arrests" based on visions received via domain events.
-3. **Pre-Apology**: Automatically generates apologies and compensation statements for the families of pre-arrested
-   individuals.
+3. **Pre-Apology**: Automatically generates apologies and compensation statements for the families of individuals
+   whose pre-arrest was executed (not for cancelled pre-arrests).
 
 ## Technical Stack
 
@@ -30,8 +39,8 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 | **Language**         | Kotlin (Backend), TypeScript (UI)  |
 | **Frameworks**       | Spring Boot, Angular               |
 | **Persistence**      | PostgreSQL 18, jOOQ, Flyway        |
-| **Messaging**        | Kafka 4.2.0, Apicurio Registry     |
-| **Testing**          | JUnit 5, ArchUnit, jMolecules-test |
+| **Messaging**        | Kafka 4.3.1                        |
+| **Testing**          | JUnit 5, ArchUnit, AssertJ, MockK  |
 | **Containerization** | Docker Compose                     |
 
 ## Building and Running
@@ -40,7 +49,8 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 
 - Java 25+
 - Node.js (v22+)
-- Yarn 1.22+ (`corepack enable` uses the version pinned in `ui/package.json`)
+- Yarn 1.22+ (`corepack enable` uses the version pinned in `pre-crime-gui`)
+- This is a multi-module Maven build (`pom.xml` at root).
 - Docker & Docker Compose
 
 ### Infrastructure
@@ -48,29 +58,30 @@ Kotlin/Spring Boot backend and an Angular frontend. It is themed around a futuri
 Start the database and Kafka:
 
 ```bash
-docker-compose up -d
+cd docker
+docker compose up -d
 ```
 
 ### Backend
 
-Run the Spring Boot application:
+Run the Spring Boot application (from the repo root):
 
 ```bash
-./mvnw spring-boot:run
+./mvnw -pl pre-crime-service spring-boot:run
 ```
 
-Tests: `./mvnw test`
+Build/test all modules from the root: `./mvnw verify`
 
-Lint: `./mvnw ktlint:check` (auto-fix with `./mvnw ktlint:format`)
+Backend-only tests: `./mvnw -pl pre-crime-service -am test`
 
-Static analysis: `./mvnw verify` (runs **detekt**; HTML report at `target/detekt.html`, SARIF at `target/detekt.sarif`)
+Lint: `./mvnw validate` (auto-fix with `./mvnw com.github.gantsign.maven:ktlint-maven-plugin:format`)
 
 ### Frontend
 
-Navigate to the `ui` directory and start the dev server:
+Navigate to the `pre-crime-gui` directory and start the dev server:
 
 ```bash
-cd ui
+cd pre-crime-gui
 yarn install
 yarn generate-api
 yarn start
@@ -82,10 +93,11 @@ Other frontend commands: `yarn build`, `yarn test`, `yarn lint`, and `yarn e2e` 
 
 ## Development Conventions
 
-- **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** and **jMolecules** in
-  `ArchitectureTest.kt`.
+- **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** (using the stereotype annotations in
+  `org.example.precrime.stereotype`). The rules are defined in the `pre-crime-arch-rules` module (and unit-tested
+  there against fixture packages), and applied to the backend in `pre-crime-service`'s `ArchitectureTest.kt`.
 - **Domain First**: Business logic resides strictly in the `domain` package and should have no dependencies on external
-  frameworks (except jMolecules annotations).
+  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`).
 - **Type-Safe SQL**: All database interactions use **jOOQ**. Do not use raw strings for queries if possible.
 - **Reliable Messaging**: Never publish directly to Kafka from the application service. Use `DomainEventPublisher`,
   which persists events to the `outbox` table within the same transaction.
@@ -95,12 +107,9 @@ Other frontend commands: `yarn build`, `yarn test`, `yarn lint`, and `yarn e2e` 
 - **Kotlin Style**: Use idiomatic Kotlin (data classes, expressions, null safety). Avoid `!!` and prefer `val` over
   `var`.
 - **Kotlin Linting**: Formatting and code style are enforced by **ktlint** through `ktlint-maven-plugin` (bound to the
-  Maven `validate` phase and configured in `.editorconfig`). Run `./mvnw ktlint:check` to verify, or
-  `./mvnw ktlint:format` to auto-fix violations.
-- **Kotlin Static Analysis**: Code smells and potential bugs are detected by **detekt** (configured in `detekt.yml`,
-  supplemental to detekt's default rule set). It is bound to the Maven `verify` phase, so `./mvnw verify` fails the
-  build on findings. The CI pipeline runs it in the `Static Analysis (detekt)` step and uploads the report as a build
-  artifact.
+  Maven `validate` phase and configured in `.editorconfig`). Run `./mvnw validate` to verify (the
+  `ktlint:` prefix does not resolve from the root aggregator, as the plugin is declared per-module), or
+  `./mvnw com.github.gantsign.maven:ktlint-maven-plugin:format` to auto-fix violations.
 - **UI Architecture**: Angular components should be standalone. Use `HttpClient` for backend interactions via the
   configured proxy.
 

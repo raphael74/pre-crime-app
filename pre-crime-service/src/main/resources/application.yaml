@@ -1,0 +1,72 @@
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        secure: ${PRECRIME_COOKIE_SECURE:true}
+        same-site: lax
+  request:
+    header:
+      forwarded:
+        strategy: framework
+spring:
+  application:
+    name: pre-crime-app
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: true
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: "org.example.precrime.*"
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    clean-disabled: true
+    community-db-support-enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info"
+  info:
+    env:
+      enabled: true
+jooq:
+  sql-dialect: postgres
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+precrime:
+  security:
+    username: ${PRECRIME_SECURITY_USERNAME:precog}
+    password: ${PRECRIME_SECURITY_PASSWORD:agatha}
+  flyway:
+    clean-on-validation-error: false
+  outbox:
+    cleanup:
+      # Nightly housekeeping of PROCESSED outbox entries (cron: second minute hour day-of-month month day-of-week).
+      cron: "0 0 3 * * *"
+      retention-days: 7
+  inbox:
+    cleanup:
+      # Nightly housekeeping of processed inbox entries (cron: second minute hour day-of-month month day-of-week).
+      cron: "0 0 3 * * *"
+      retention-days: 7
+logging:
+  level:
+    org.jooq: INFO
+    org.flywaydb: INFO
+    org.springframework.kafka: WARN
+    org.apache.kafka: WARN
+    kafka: WARN
+    state.change.logger: WARN
+    org.jooq.Constants: off

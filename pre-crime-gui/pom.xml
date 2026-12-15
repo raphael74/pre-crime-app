@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.example</groupId>
+        <artifactId>pre-crime-parent</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>pre-crime-gui</artifactId>
+    <name>pre-crime-gui</name>
+    <description>Pre-Crime Angular UI (Maven wrapper for build orchestration)</description>
+    <packaging>pom</packaging>
+
+    <!--
+      This module gives the UI a place in the Maven reactor. The actual build is driven by
+      Yarn/Angular (see ui/package.json). CI workflows invoke the frontend build directly.
+      The module exists so the project is a true multi-module Maven repo and the UI can be
+      referenced/managed alongside the backend modules.
+    -->
+</project>

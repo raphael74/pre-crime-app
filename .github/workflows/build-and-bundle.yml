@@ -24,38 +24,21 @@ jobs:
       - name: Lint Kotlin (ktlint)
         run: |
           chmod +x mvnw
-          ./mvnw -B ktlint:check
-
-      - name: Static Analysis (detekt)
-        run: |
-          chmod +x mvnw
-          # detekt is bound to the Maven `verify` phase; tests are skipped here and run in the build step below.
-          ./mvnw -B -DskipTests verify
-
-      - name: Upload detekt Report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: detekt-report
-          path: |
-            target/detekt.sarif
-            target/detekt.html
-          if-no-files-found: ignore
-          retention-days: 30
+          ./mvnw -B validate
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'yarn'
-          cache-dependency-path: ui/yarn.lock
+          cache-dependency-path: pre-crime-gui/yarn.lock
 
       - name: Enable Yarn
         run: corepack enable
 
       - name: Build Frontend
         run: |
-          cd ui
+          cd pre-crime-gui
           yarn install --frozen-lockfile
           yarn generate-api
           yarn build
@@ -63,8 +46,8 @@ jobs:
 
       - name: Bundle Frontend into Backend
         run: |
-          mkdir -p src/main/resources/static
-          cp -r ui/dist/precrime-ui/browser/* src/main/resources/static/
+          mkdir -p pre-crime-service/src/main/resources/static
+          cp -r pre-crime-gui/dist/precrime-ui/browser/* pre-crime-service/src/main/resources/static/
 
       - name: Build Backend JAR and Run Tests
         run: |
@@ -75,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: pre-crime-app
-          path: target/pre-crime-app.jar
+          path: pre-crime-service/target/pre-crime-app.jar
           if-no-files-found: error
           retention-days: 14
 

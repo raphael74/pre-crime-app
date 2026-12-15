@@ -6,10 +6,17 @@ updates:
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10
+    # Maven 3.10.3+ removed org.apache.maven.project.ProjectUtils (and other
+    # legacy maven-compat classes) that IntelliJ IDEA 2026.3.x's embedded
+    # Maven server (Maven3ServerEmbedder) still calls, breaking IDE sync
+    # with NoClassDefFoundError. Remove once JetBrains ships a fix.
+    ignore:
+      - dependency-name: "org.apache.maven:apache-maven"
+        versions: ["3.10.3"]
 
   # Maintain dependencies for Yarn v1 (Frontend); Dependabot uses the "npm" ecosystem value for Yarn
   - package-ecosystem: "npm"
-    directory: "/ui"
+    directory: "/pre-crime-gui"
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10

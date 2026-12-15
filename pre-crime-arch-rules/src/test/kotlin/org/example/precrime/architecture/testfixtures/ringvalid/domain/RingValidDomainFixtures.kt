@@ -1,6 +1,6 @@
 package org.example.precrime.architecture.testfixtures.ringvalid.domain
 
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.DomainEvent
 import org.example.precrime.stereotype.DomainRing
 import org.example.precrime.stereotype.DomainService
@@ -14,7 +14,7 @@ import org.example.precrime.stereotype.ValueObject
 @DomainRing
 object DomainRingMarker
 
-@AggregateRoot
+@Aggregate
 class ValidRingAggregate(
     @Identity val id: String,
 )

@@ -103,10 +103,13 @@ class ArchitectureDddRulesTest {
             "RepositoryInApplicationRing",
             "FactoryInApplicationRing",
             "DomainServiceInApplicationRing",
+            "InfrastructureServiceInApplicationRing",
             "instead of the Domain ring",
             // Application stereotype declared in the domain and infrastructure rings
             "ApplicationServiceInDomainRing",
             "ApplicationServiceInInfrastructureRing",
+            // Infrastructure stereotype declared in the domain ring
+            "InfrastructureServiceInDomainRing",
             // Domain stereotypes declared in the infrastructure ring
             "AggregateInInfrastructureRing",
             "DomainServiceInInfrastructureRing",
@@ -115,6 +118,7 @@ class ArchitectureDddRulesTest {
             // Stereotyped types without any ring marker
             "AggregateWithoutRing",
             "ApplicationServiceWithoutRing",
+            "InfrastructureServiceWithoutRing",
             "no onion ring at all",
         )
     }

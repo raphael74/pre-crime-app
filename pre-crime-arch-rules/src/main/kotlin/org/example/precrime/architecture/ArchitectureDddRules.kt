@@ -12,7 +12,7 @@ import com.tngtech.archunit.lang.ConditionEvents
 import com.tngtech.archunit.lang.SimpleConditionEvent
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.ApplicationRing
 import org.example.precrime.stereotype.ApplicationService
 import org.example.precrime.stereotype.DomainEvent
@@ -24,6 +24,8 @@ import org.example.precrime.stereotype.Factory
 import org.example.precrime.stereotype.Identifiable
 import org.example.precrime.stereotype.Identifier
 import org.example.precrime.stereotype.Identity
+import org.example.precrime.stereotype.InfrastructureRing
+import org.example.precrime.stereotype.InfrastructureService
 import org.example.precrime.stereotype.Repository
 import org.example.precrime.stereotype.ValueObject
 
@@ -35,7 +37,8 @@ import org.example.precrime.stereotype.ValueObject
  *  - aggregates do not reference other aggregates directly (identifier or association references instead),
  *  - value objects and identifiers do not refer to identifiables, and
  *  - types carrying a class-level stereotype annotation reside in the onion ring matching that stereotype
- *    (e.g. aggregates reside in the domain ring and application services in the application ring).
+ *    (e.g. aggregates reside in the domain ring, application services in the application ring and infrastructure
+ *    services in the infrastructure ring).
  *
  * One jMolecules DDD rule has no equivalent here: "entities should be declared for use in the same aggregate"
  * relies on the generic type parameter of jMolecules' type-based `Entity<Aggregate, Id>` interface, which has no
@@ -54,7 +57,7 @@ object ArchitectureDddRules {
     /** Aggregates and entities must declare a field or method (meta-)annotated with `@Identity`. */
     fun annotatedEntitiesAndAggregatesNeedToHaveAnIdentity(): ArchRule =
         classes()
-            .that(describedPredicate<JavaClass>("are annotated with @AggregateRoot or @Entity") { it.isAnnotatedIdentifiable() })
+            .that(describedPredicate<JavaClass>("are annotated with @Aggregate or @Entity") { it.isAnnotatedIdentifiable() })
             .and()
             .areNotAnnotations()
             .should(DeclaresIdentityCondition())
@@ -79,9 +82,10 @@ object ArchitectureDddRules {
 
     /**
      * Types (meta-)annotated with a class-level stereotype must reside in the onion ring matching that stereotype:
-     * domain stereotypes (`@AggregateRoot`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`,
+     * domain stereotypes (`@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`,
      * `@Repository`, `@Factory`, `@DomainService`) in the domain ring, `@ApplicationService` in the application
-     * ring. Ring membership is resolved exactly as in [ArchitectureOnionRules] (see [ringName]): a type-level ring
+     * ring, `@InfrastructureService` in the infrastructure ring. Ring membership is resolved exactly as in
+     * [ArchitectureOnionRules] (see [ringName]): a type-level ring
      * annotation wins over the closest package marker, and a package marker covers its sub-packages. A stereotyped
      * type in no ring at all (no applicable marker) also violates this rule. Field- and function-level stereotypes
      * (`@Identity`, `@Association`, `@DomainEventHandler`, `@DomainEventPublisher`) are deliberately not ring-bound,
@@ -98,7 +102,7 @@ object ArchitectureDddRules {
     /** The ring each class-level stereotype annotation belongs to, keyed by stereotype annotation (fully-qualified). */
     private val stereotypeRings: Map<String, String> =
         mapOf(
-            AggregateRoot::class.java.name to DomainRing::class.java.name,
+            Aggregate::class.java.name to DomainRing::class.java.name,
             Entity::class.java.name to DomainRing::class.java.name,
             ValueObject::class.java.name to DomainRing::class.java.name,
             DomainEvent::class.java.name to DomainRing::class.java.name,
@@ -107,6 +111,7 @@ object ArchitectureDddRules {
             Factory::class.java.name to DomainRing::class.java.name,
             DomainService::class.java.name to DomainRing::class.java.name,
             ApplicationService::class.java.name to ApplicationRing::class.java.name,
+            InfrastructureService::class.java.name to InfrastructureRing::class.java.name,
         )
 
     private class DeclaresIdentityCondition :
@@ -152,7 +157,7 @@ object ArchitectureDddRules {
             events: ConditionEvents,
         ) {
             // Group the mismatched stereotypes by their expected ring so that, e.g., an aggregate root (which is
-            // meta-annotated with both @AggregateRoot and @Entity) yields a single violation naming both.
+            // meta-annotated with both @Aggregate and @Entity) yields a single violation naming both.
             val mismatchesByExpectedRing =
                 stereotypeRings
                     .filterKeys { item.isMetaAnnotatedWith(it) }
@@ -193,7 +198,7 @@ object ArchitectureDddRules {
 
     /** A type is an identifiable when it is annotated as an aggregate root/entity or implements [Identifiable]. */
     private fun JavaClass.isAnnotatedIdentifiable(): Boolean =
-        isMetaAnnotatedWith(AggregateRoot::class.java) || isMetaAnnotatedWith(Entity::class.java)
+        isMetaAnnotatedWith(Aggregate::class.java) || isMetaAnnotatedWith(Entity::class.java)
 
     private fun JavaClass.isIdentifiable(): Boolean = isAnnotatedIdentifiable() || isAssignableTo(Identifiable::class.java)
 
@@ -209,12 +214,12 @@ object ArchitectureDddRules {
 
     /** Whether this field holds an aggregate root, directly or as a collection/map element type. */
     private fun JavaField.isAggregateReference(): Boolean {
-        if (rawType.isMetaAnnotatedWith(AggregateRoot::class.java)) {
+        if (rawType.isMetaAnnotatedWith(Aggregate::class.java)) {
             return true
         }
         val fieldType = type
         return fieldType is JavaParameterizedType &&
-            fieldType.flattenedTypeArguments().any { it.toErasure().isMetaAnnotatedWith(AggregateRoot::class.java) }
+            fieldType.flattenedTypeArguments().any { it.toErasure().isMetaAnnotatedWith(Aggregate::class.java) }
     }
 
     private fun JavaParameterizedType.flattenedTypeArguments(): List<JavaType> {

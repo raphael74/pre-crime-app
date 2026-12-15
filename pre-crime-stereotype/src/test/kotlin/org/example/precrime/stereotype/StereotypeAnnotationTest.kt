@@ -9,15 +9,15 @@ import kotlin.test.assertTrue
 
 class StereotypeAnnotationTest {
     @Test
-    fun `aggregate root should be meta annotated with entity`() {
-        assertNotNull(AggregateRoot::class.java.getAnnotation(Entity::class.java))
+    fun `aggregate should be meta annotated with entity`() {
+        assertNotNull(Aggregate::class.java.getAnnotation(Entity::class.java))
     }
 
     @Test
     fun `stereotype priorities should reflect the intended ordering`() {
         val expectedPriorities =
             mapOf<Class<*>, Int>(
-                AggregateRoot::class.java to 0,
+                Aggregate::class.java to 0,
                 Entity::class.java to 10,
                 Identifiable::class.java to 20,
                 ValueObject::class.java to 30,
@@ -32,6 +32,7 @@ class StereotypeAnnotationTest {
                 Repository::class.java to 0,
                 ApplicationService::class.java to 0,
                 DomainService::class.java to 0,
+                InfrastructureService::class.java to 0,
             )
 
         expectedPriorities.forEach { (type, expectedPriority) ->
@@ -45,7 +46,7 @@ class StereotypeAnnotationTest {
     fun `lower priority value should imply higher precedence`() {
         fun priority(type: Class<*>): Int = type.getAnnotation(Stereotype::class.java).priority
 
-        assertTrue(priority(AggregateRoot::class.java) < priority(Entity::class.java))
+        assertTrue(priority(Aggregate::class.java) < priority(Entity::class.java))
         assertTrue(priority(Entity::class.java) < priority(Identifiable::class.java))
         assertTrue(priority(Identifiable::class.java) < priority(ValueObject::class.java))
     }
@@ -87,7 +88,7 @@ class StereotypeAnnotationTest {
     fun `annotation classes should use runtime retention`() {
         val annotationTypes =
             listOf(
-                AggregateRoot::class.java,
+                Aggregate::class.java,
                 ApplicationRing::class.java,
                 ApplicationService::class.java,
                 Association::class.java,
@@ -101,6 +102,7 @@ class StereotypeAnnotationTest {
                 Factory::class.java,
                 Identity::class.java,
                 InfrastructureRing::class.java,
+                InfrastructureService::class.java,
                 Repository::class.java,
                 Stereotype::class.java,
                 ValueObject::class.java,
@@ -121,7 +123,7 @@ class StereotypeAnnotationTest {
     fun `annotation classes should be documented`() {
         val annotationTypes =
             listOf(
-                AggregateRoot::class.java,
+                Aggregate::class.java,
                 ApplicationService::class.java,
                 Association::class.java,
                 DomainEvent::class.java,
@@ -129,6 +131,7 @@ class StereotypeAnnotationTest {
                 DomainService::class.java,
                 Entity::class.java,
                 Identity::class.java,
+                InfrastructureService::class.java,
                 Stereotype::class.java,
                 ValueObject::class.java,
             )
@@ -147,12 +150,13 @@ class StereotypeAnnotationTest {
             setOf(AnnotationTarget.CLASS, AnnotationTarget.ANNOTATION_CLASS)
 
         listOf(
-            AggregateRoot::class.java,
+            Aggregate::class.java,
             ApplicationService::class.java,
             DomainEvent::class.java,
             DomainRing::class.java,
             DomainService::class.java,
             Entity::class.java,
+            InfrastructureService::class.java,
             ValueObject::class.java,
         ).forEach { type ->
             val target = type.getAnnotation(kotlin.annotation.Target::class.java)
@@ -291,11 +295,11 @@ class StereotypeAnnotationTest {
     }
 
     @Test
-    fun `custom annotation should be transitively meta annotated with aggregate root`() {
-        assertNotNull(CustomAggregate::class.java.getAnnotation(AggregateRoot::class.java))
+    fun `custom annotation should be transitively meta annotated with aggregate`() {
+        assertNotNull(CustomAggregate::class.java.getAnnotation(Aggregate::class.java))
         assertNotNull(
-            AggregateRoot::class.java.getAnnotation(Entity::class.java),
-            "AggregateRoot should itself be meta annotated with @Entity",
+            Aggregate::class.java.getAnnotation(Entity::class.java),
+            "Aggregate should itself be meta annotated with @Entity",
         )
     }
 
@@ -303,7 +307,7 @@ class StereotypeAnnotationTest {
     fun `annotated fixture class should carry the expected stereotype annotations directly`() {
         val annotations = SampleAggregate::class.java.annotations.map { it.annotationClass }
 
-        assertTrue(AggregateRoot::class in annotations)
+        assertTrue(Aggregate::class in annotations)
         assertTrue(SampleAggregate::class.java.getAnnotation(Entity::class.java) == null)
     }
 
@@ -337,7 +341,7 @@ private class DefaultedExternalEvent
 @Externalized(value = "orders", target = "order-events")
 private class CustomExternalEvent
 
-@AggregateRoot
+@Aggregate
 private class SampleAggregate(
     @Identity val identifier: SampleId,
 ) : Identifiable<SampleId> {
@@ -375,7 +379,7 @@ private class EventPublishingFixture {
     fun publishWithCustomValues() = Unit
 }
 
-@AggregateRoot
+@Aggregate
 @Stereotype(
     value = "custom",
     name = "custom-name",

@@ -169,6 +169,7 @@ flowchart TD
         RepoImpl["jOOQ / SQL (Persistence)"]
         Kafka["Kafka / Messaging (Integration)"]
         Security["Spring Security (Security)"]
+        InfraSvc["@InfrastructureService (Technical Services)"]
     end
 
     subgraph Application["Application Ring"]
@@ -179,7 +180,7 @@ flowchart TD
 
     subgraph Domain["Domain Ring"]
         direction TB
-        AR["@AggregateRoot"]
+        AR["@Aggregate"]
         VO["@ValueObject"]
         DE["@DomainEvent"]
         Rep["@Repository (Interface)"]

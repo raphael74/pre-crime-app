@@ -2,7 +2,7 @@ package org.example.precrime.stereotype
 
 import kotlin.reflect.KClass
 
-/** An association to an [AggregateRoot]. */
+/** An association to an [Aggregate]. */
 @Retention(AnnotationRetention.RUNTIME)
 @Target(AnnotationTarget.FIELD, AnnotationTarget.FUNCTION, AnnotationTarget.ANNOTATION_CLASS)
 @MustBeDocumented

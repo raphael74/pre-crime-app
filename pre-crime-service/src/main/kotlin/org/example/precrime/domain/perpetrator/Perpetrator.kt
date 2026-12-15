@@ -1,12 +1,12 @@
 package org.example.precrime.domain.perpetrator
 
 import org.example.precrime.domain.AggregateVersion
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.Identifier
 import org.example.precrime.stereotype.Identity
 import java.util.UUID
 
-@AggregateRoot
+@Aggregate
 class Perpetrator(
     @Identity val id: PerpetratorId = PerpetratorId(),
     var version: AggregateVersion = AggregateVersion(),

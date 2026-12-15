@@ -1,6 +1,6 @@
 package org.example.precrime.architecture.testfixtures.valid
 
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.Association
 import org.example.precrime.stereotype.DomainRing
 import org.example.precrime.stereotype.Entity
@@ -20,7 +20,7 @@ data class OtherValidId(
     val value: String,
 ) : Identifier
 
-@AggregateRoot
+@Aggregate
 class ValidAggregate(
     @Identity val identifier: ValidId,
     val otherId: OtherValidId,
@@ -30,7 +30,7 @@ class ValidAggregate(
     override fun getId(): ValidId = identifier
 }
 
-@AggregateRoot
+@Aggregate
 class ValidAggregateWithAssociation(
     @Identity val id: ValidId,
     @Association(aggregateType = ValidAggregate::class) val otherId: OtherValidId,

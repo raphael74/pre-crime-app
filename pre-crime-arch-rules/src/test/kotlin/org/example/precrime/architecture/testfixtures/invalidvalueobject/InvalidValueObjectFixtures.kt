@@ -1,6 +1,6 @@
 package org.example.precrime.architecture.testfixtures.invalidvalueobject
 
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.DomainRing
 import org.example.precrime.stereotype.Entity
 import org.example.precrime.stereotype.Identifiable
@@ -11,7 +11,7 @@ import org.example.precrime.stereotype.ValueObject
 @DomainRing
 object DomainRingMarker
 
-@AggregateRoot
+@Aggregate
 class ReferencedAggregate(
     @Identity val id: String,
 )

@@ -1,12 +1,12 @@
 package org.example.precrime.domain.statistic
 
 import org.example.precrime.domain.AggregateVersion
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.Identifier
 import org.example.precrime.stereotype.Identity
 import java.util.UUID
 
-@AggregateRoot
+@Aggregate
 class Statistic(
     @Identity val id: StatisticId = StatisticId(),
     var version: AggregateVersion = AggregateVersion(),

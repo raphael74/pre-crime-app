@@ -10,4 +10,4 @@ package org.example.precrime.stereotype
 @MustBeDocumented
 @Entity
 @Stereotype(priority = 0)
-annotation class AggregateRoot
+annotation class Aggregate

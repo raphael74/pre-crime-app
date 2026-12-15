@@ -3,7 +3,7 @@ package org.example.precrime.domain.vision
 import org.example.precrime.domain.AggregateVersion
 import org.example.precrime.domain.DomainEventPublisher
 import org.example.precrime.domain.perpetrator.PerpetratorId
-import org.example.precrime.stereotype.AggregateRoot
+import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.DomainEvent
 import org.example.precrime.stereotype.Factory
 import org.example.precrime.stereotype.Identifier
@@ -12,7 +12,7 @@ import org.example.precrime.stereotype.ValueObject
 import java.time.OffsetDateTime
 import java.util.UUID
 
-@AggregateRoot
+@Aggregate
 class Vision(
     @Identity val id: VisionId = VisionId(),
     var version: AggregateVersion = AggregateVersion(),

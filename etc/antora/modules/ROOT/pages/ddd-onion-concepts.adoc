@@ -144,7 +144,7 @@ A typical Onion Architecture project mirrors the rings in its package layout:
 com.example.myapp/
 ├── domain/                  # Innermost ring
 │   ├── order/
-│   │   ├── Order.kt             # @AggregateRoot
+│   │   ├── Order.kt             # @Aggregate
 │   │   ├── OrderRepository.kt   # @Repository interface
 │   │   ├── OrderId.kt           # Identity value object
 │   │   ├── OrderPlacedEvent.kt  # @DomainEvent
@@ -267,7 +267,7 @@ An **Aggregate** is a cluster of domain objects treated as a single unit for dat
 
 [source,kotlin]
 ----
-@AggregateRoot
+@Aggregate
 class Order(
     @Identity val id: OrderId = OrderId(),
     var version: AggregateVersion = AggregateVersion(),
@@ -665,16 +665,19 @@ ring that stereotype belongs to.
 | Required ring | Stereotype annotations
 
 | Domain (`@DomainRing`)
-| `@AggregateRoot`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`, `@Factory`, `@DomainService`
+| `@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`, `@Factory`, `@DomainService`
 
 | Application (`@ApplicationRing`)
 | `@ApplicationService`
+
+| Infrastructure (`@InfrastructureRing`)
+| `@InfrastructureService`
 |===
 
 For example, an aggregate root declared in the application package fails the build with:
 
 ----
-Type o.e.p.a.Order is annotated with @AggregateRoot, @Entity but defined in the Application ring instead of the Domain ring!
+Type o.e.p.a.Order is annotated with @Aggregate, @Entity but defined in the Application ring instead of the Domain ring!
 ----
 
 Ring membership is resolved exactly as in the onion rule: a type-level ring annotation on the type itself takes
@@ -698,7 +701,7 @@ services, and `@DomainEventPublisher` on both the domain publisher interface and
 
 | Aggregate Root
 | Consistency boundary; the only entry point for state changes
-| `@AggregateRoot`
+| `@Aggregate`
 
 | Identity
 | Unique identifier for an aggregate
@@ -719,6 +722,10 @@ services, and `@DomainEventPublisher` on both the domain publisher interface and
 | Application Service
 | Use case orchestration; coordinates aggregates, repositories, and services
 | `@ApplicationService` + `@Transactional`
+
+| Infrastructure Service
+| Technical service in the infrastructure ring encapsulating interaction with an external system or technology
+| `@InfrastructureService`
 
 | Factory
 | Encapsulates complex aggregate creation logic

@@ -1,0 +1,10 @@
+package org.example.precrime.architecture.testfixtures.ringvalid.infrastructure
+
+import org.example.precrime.stereotype.InfrastructureRing
+import org.example.precrime.stereotype.InfrastructureService
+
+@InfrastructureRing
+object InfrastructureRingMarker
+
+@InfrastructureService
+class ValidRingInfrastructureService

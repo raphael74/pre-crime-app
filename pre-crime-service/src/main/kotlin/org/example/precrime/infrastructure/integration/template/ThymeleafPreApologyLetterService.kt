@@ -6,13 +6,11 @@ import org.example.precrime.domain.preapology.PreApologyLetterService
 import org.example.precrime.domain.prearrest.PreArrestId
 import org.example.precrime.domain.prearrest.PreArrestRepository
 import org.example.precrime.domain.vision.VisionRepository
-import org.example.precrime.stereotype.InfrastructureService
 import org.springframework.stereotype.Service
 import org.thymeleaf.context.Context
 import org.thymeleaf.spring6.SpringTemplateEngine
 import java.time.format.DateTimeFormatter
 
-@InfrastructureService
 @Service
 class ThymeleafPreApologyLetterService(
     private val springTemplateEngine: SpringTemplateEngine,

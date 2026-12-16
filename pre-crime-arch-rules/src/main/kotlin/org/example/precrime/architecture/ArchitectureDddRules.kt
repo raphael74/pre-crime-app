@@ -24,7 +24,6 @@ import org.example.precrime.stereotype.Factory
 import org.example.precrime.stereotype.Identifiable
 import org.example.precrime.stereotype.Identifier
 import org.example.precrime.stereotype.Identity
-import org.example.precrime.stereotype.InfrastructureRing
 import org.example.precrime.stereotype.InfrastructureService
 import org.example.precrime.stereotype.Repository
 import org.example.precrime.stereotype.ValueObject
@@ -82,14 +81,13 @@ object ArchitectureDddRules {
 
     /**
      * Types (meta-)annotated with a class-level stereotype must reside in the onion ring matching that stereotype:
-     * domain stereotypes (`@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`,
-     * `@Repository`, `@Factory`, `@DomainService`) in the domain ring, `@ApplicationService` in the application
-     * ring, `@InfrastructureService` in the infrastructure ring. Ring membership is resolved exactly as in
-     * [ArchitectureOnionRules] (see [ringName]): a type-level ring
-     * annotation wins over the closest package marker, and a package marker covers its sub-packages. A stereotyped
-     * type in no ring at all (no applicable marker) also violates this rule. Field- and function-level stereotypes
-     * (`@Identity`, `@Association`, `@DomainEventHandler`, `@DomainEventPublisher`) are deliberately not ring-bound,
-     * as they legitimately occur on members of types in several rings.
+     * domain stereotypes (`@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`,
+     * `@Factory`, `@DomainService`, `@InfrastructureService`) in the domain ring, `@ApplicationService` in the
+     * application ring. Ring membership is resolved exactly as in [ArchitectureOnionRules] (see [ringName]): a
+     * type-level ring annotation wins over the closest package marker, and a package marker covers its sub-packages.
+     * A stereotyped type in no ring at all (no applicable marker) also violates this rule. Field- and function-level
+     * stereotypes (`@Identity`, `@Association`, `@DomainEventHandler`, `@DomainEventPublisher`) are deliberately
+     * not ring-bound, as they legitimately occur on members of types in several rings.
      */
     fun stereotypedTypesShouldResideInMatchingRing(): ArchRule =
         classes()
@@ -111,7 +109,7 @@ object ArchitectureDddRules {
             Factory::class.java.name to DomainRing::class.java.name,
             DomainService::class.java.name to DomainRing::class.java.name,
             ApplicationService::class.java.name to ApplicationRing::class.java.name,
-            InfrastructureService::class.java.name to InfrastructureRing::class.java.name,
+            InfrastructureService::class.java.name to DomainRing::class.java.name,
         )
 
     private class DeclaresIdentityCondition :

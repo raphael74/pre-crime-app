@@ -665,13 +665,10 @@ ring that stereotype belongs to.
 | Required ring | Stereotype annotations
 
 | Domain (`@DomainRing`)
-| `@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`, `@Factory`, `@DomainService`
+| `@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`, `@Factory`, `@DomainService`, `@InfrastructureService`
 
 | Application (`@ApplicationRing`)
 | `@ApplicationService`
-
-| Infrastructure (`@InfrastructureRing`)
-| `@InfrastructureService`
 |===
 
 For example, an aggregate root declared in the application package fails the build with:
@@ -683,8 +680,8 @@ Type o.e.p.a.Order is annotated with @Aggregate, @Entity but defined in the Appl
 Ring membership is resolved exactly as in the onion rule: a type-level ring annotation on the type itself takes
 precedence over the package marker, and a package marker covers its sub-packages until a closer marker appears.
 A stereotyped type to which no ring marker applies at all also violates the rule — it belongs to _no_ ring, so it
-cannot be in the right one. Note that `@Repository` is bound to the domain ring: it annotates the repository
-_interface_ defined in the domain; the infrastructure implementation does not carry the annotation.
+cannot be in the right one. Note that `@Repository` and `@InfrastructureService` are bound to the domain ring: they
+annotate the _interfaces_ defined in the domain; the infrastructure implementations do not carry the annotations.
 
 Field- and function-level stereotypes are deliberately not ring-bound, because they legitimately occur on members
 of types in several rings: `@Identity` and `@Association` on domain types, `@DomainEventHandler` on application
@@ -724,7 +721,7 @@ services, and `@DomainEventPublisher` on both the domain publisher interface and
 | `@ApplicationService` + `@Transactional`
 
 | Infrastructure Service
-| Technical service in the infrastructure ring encapsulating interaction with an external system or technology
+| Technical service port defined in the domain ring, implemented in infrastructure to encapsulate interaction with an external system or technology
 | `@InfrastructureService`
 
 | Factory

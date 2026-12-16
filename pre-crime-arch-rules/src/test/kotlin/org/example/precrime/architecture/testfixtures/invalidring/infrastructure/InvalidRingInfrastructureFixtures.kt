@@ -5,6 +5,7 @@ import org.example.precrime.stereotype.ApplicationService
 import org.example.precrime.stereotype.DomainService
 import org.example.precrime.stereotype.Identity
 import org.example.precrime.stereotype.InfrastructureRing
+import org.example.precrime.stereotype.InfrastructureService
 
 @InfrastructureRing
 object InfrastructureRingMarker
@@ -19,3 +20,6 @@ class DomainServiceInInfrastructureRing
 
 @ApplicationService
 class ApplicationServiceInInfrastructureRing
+
+@InfrastructureService
+class InfrastructureServiceInInfrastructureRing

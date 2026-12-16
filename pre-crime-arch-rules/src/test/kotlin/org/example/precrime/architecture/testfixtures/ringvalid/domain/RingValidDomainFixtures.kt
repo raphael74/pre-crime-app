@@ -8,6 +8,7 @@ import org.example.precrime.stereotype.Entity
 import org.example.precrime.stereotype.Externalized
 import org.example.precrime.stereotype.Factory
 import org.example.precrime.stereotype.Identity
+import org.example.precrime.stereotype.InfrastructureService
 import org.example.precrime.stereotype.Repository
 import org.example.precrime.stereotype.ValueObject
 
@@ -50,3 +51,6 @@ object ValidRingFactory {
 
 @DomainService
 class ValidRingDomainService
+
+@InfrastructureService
+interface ValidRingInfrastructureService

@@ -1,13 +1,11 @@
 package org.example.precrime.infrastructure.integration.event
 
 import org.example.precrime.domain.DomainEventPublisher
-import org.example.precrime.stereotype.InfrastructureService
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 
-@InfrastructureService
 @Component
 class TransactionalDomainEventPublisher(
     private val outboxRepository: OutboxRepository,

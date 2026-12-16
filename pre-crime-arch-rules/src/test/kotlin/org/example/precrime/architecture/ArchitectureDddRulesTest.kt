@@ -94,7 +94,7 @@ class ArchitectureDddRulesTest {
         assertViolates(
             ArchitectureDddRules.stereotypedTypesShouldResideInMatchingRing(),
             importPackage(INVALID_RING_PACKAGE),
-            // Domain stereotypes declared in the application ring
+            // Domain stereotypes (including @InfrastructureService) declared in the application ring
             "AggregateInApplicationRing",
             "EntityInApplicationRing",
             "ValueObjectInApplicationRing",
@@ -108,8 +108,8 @@ class ArchitectureDddRulesTest {
             // Application stereotype declared in the domain and infrastructure rings
             "ApplicationServiceInDomainRing",
             "ApplicationServiceInInfrastructureRing",
-            // Infrastructure stereotype declared in the domain ring
-            "InfrastructureServiceInDomainRing",
+            // Infrastructure service declared in the infrastructure ring
+            "InfrastructureServiceInInfrastructureRing",
             // Domain stereotypes declared in the infrastructure ring
             "AggregateInInfrastructureRing",
             "DomainServiceInInfrastructureRing",

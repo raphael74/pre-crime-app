@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "precrime-ui": {
+    "pre-crime-gui": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -24,7 +24,7 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": {
-              "base": "dist/precrime-ui"
+              "base": "dist/pre-crime-gui"
             },
             "index": "src/index.html",
             "polyfills": [
@@ -69,10 +69,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "precrime-ui:build:production"
+              "buildTarget": "pre-crime-gui:build:production"
             },
             "development": {
-              "buildTarget": "precrime-ui:build:development"
+              "buildTarget": "pre-crime-gui:build:development"
             }
           },
           "defaultConfiguration": "development"

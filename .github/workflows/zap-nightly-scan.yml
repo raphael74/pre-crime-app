@@ -44,7 +44,7 @@ jobs:
       - name: Bundle Frontend into Backend
         run: |
           mkdir -p pre-crime-service/src/main/resources/static
-          cp -r pre-crime-gui/dist/precrime-ui/browser/* pre-crime-service/src/main/resources/static/
+          cp -r pre-crime-gui/dist/pre-crime-gui/browser/* pre-crime-service/src/main/resources/static/
 
       - name: Build Backend JAR
         run: |

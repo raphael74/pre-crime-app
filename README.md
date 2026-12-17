@@ -231,7 +231,7 @@ sequenceDiagram
 - `pre-crime-stereotype`: DDD/Onion stereotype annotations and marker interfaces.
 - `pre-crime-arch-rules`: Reusable ArchUnit rule definitions for the project's DDD/Onion stereotypes.
 - `pre-crime-service`: Spring Boot backend (domain, application, infrastructure); packaged as `pre-crime-app.jar`.
-- `pre-crime-gui`: Angular frontend (directory `pre-crime-gui/`, npm package `precrime-ui`; Maven `pom` wrapper, built
+- `pre-crime-gui`: Angular frontend (directory `pre-crime-gui/`, npm package `pre-crime-gui`; Maven `pom` wrapper, built
   with Yarn/Angular).
 
 ## Technical Stack

@@ -207,6 +207,7 @@
                     <args>
                         <arg>-Xjsr305=strict</arg>
                     </args>
+                    <includeCompileClasspath>false</includeCompileClasspath>
                     <compilerPlugins>
                         <plugin>spring</plugin>
                     </compilerPlugins>

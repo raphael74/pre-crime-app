@@ -50,7 +50,7 @@ jobs:
           java -jar target/pre-crime-app.jar \
             --spring.profiles.active=local &
           for i in $(seq 1 60); do
-            if curl -s http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
+            if curl -s -u precog:agatha http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
               echo "Backend is ready"
               break
             fi

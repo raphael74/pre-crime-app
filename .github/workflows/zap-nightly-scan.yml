@@ -61,7 +61,7 @@ jobs:
         run: |
           java -jar pre-crime-service/target/pre-crime-app.jar --spring.profiles.active=local > backend.log 2>&1 &
           for _ in $(seq 1 60); do
-            if curl -sf http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
+            if curl -sf -u precog:agatha http://localhost:8080/actuator/health | grep -q '"status":"UP"'; then
               echo "Backend is ready"
               exit 0
             fi

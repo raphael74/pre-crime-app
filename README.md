@@ -300,9 +300,12 @@ The API uses server-side sessions with cookie-based CSRF protection instead of H
 
 - `POST /api/login` with form-encoded `username` and `password` establishes an `HttpOnly`, `Secure`, `SameSite=Lax`
   `JSESSIONID` session cookie.
-- State-changing requests must send the value of the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header. Angular does this
-  automatically for requests to `/api`.
+- State-changing requests must send the CSRF token in the `X-XSRF-TOKEN` header. The token is also exposed in the
+  `X-CSRF-TOKEN` response header; Angular caches it and adds the XSRF header automatically for requests to `/api`.
+  The `XSRF-TOKEN` cookie is `HttpOnly`, `Secure`, and `SameSite=Strict`, so JavaScript cannot read it.
 - `POST /api/logout` invalidates the session.
+- Actuator endpoints are authenticated; health checks can use HTTP Basic with the same credentials (for example,
+  `curl -u precog:agatha http://localhost:8080/actuator/health`).
 
 Development credentials default to `precog` / `agatha`. Override them with `PRECRIME_SECURITY_USERNAME` and
 `PRECRIME_SECURITY_PASSWORD`. Session cookies are marked `Secure` by default; set `PRECRIME_COOKIE_SECURE=false` only

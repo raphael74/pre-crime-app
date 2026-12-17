@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.security.config.annotation.web.HeadersDsl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -21,6 +22,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy
 import org.springframework.security.web.csrf.*
+import org.springframework.security.web.header.writers.CrossOriginEmbedderPolicyHeaderWriter
 import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
@@ -44,19 +46,31 @@ class SecurityConfiguration {
 
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
+        val csrfTokenRepository =
+            CookieCsrfTokenRepository().apply {
+                setCookieCustomizer { cookie ->
+                    cookie.sameSite("Strict")
+                }
+            }
         http {
             csrf {
-                csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse()
+                this.csrfTokenRepository = csrfTokenRepository
                 csrfTokenRequestHandler = SpaCsrfTokenRequestHandler()
                 sessionAuthenticationStrategy = NullAuthenticatedSessionStrategy()
             }
-            addFilterAfter<CsrfFilter>(CsrfCookieFilter())
+            addFilterAfter<CsrfFilter>(CsrfTokenExposureFilter())
             headers {
                 configureSecurityHeaders()
             }
+            httpBasic { }
             authorizeHttpRequests {
-                authorize(LOGIN_URL, permitAll)
-                authorize("/api/**", authenticated)
+                authorize(HttpMethod.POST, LOGIN_URL, permitAll)
+                authorize(HttpMethod.POST, LOGOUT_URL, authenticated)
+                authorize(HttpMethod.GET, "/api/user", authenticated)
+                authorize(HttpMethod.GET, "/api/**", authenticated)
+                authorize(HttpMethod.POST, "/api/**", authenticated)
+                // Other methods have no handler, so Spring MVC answers 404/405 rather than 401/403.
+                authorize("/actuator/**", authenticated)
                 authorize(anyRequest, permitAll)
             }
             formLogin {
@@ -104,7 +118,7 @@ class SecurityConfiguration {
         }
         contentSecurityPolicy {
             policyDirectives =
-                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"
+                "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'"
         }
         permissionsPolicy {
             policy =
@@ -117,6 +131,10 @@ class SecurityConfiguration {
         crossOriginResourcePolicy {
             policy =
                 CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy.SAME_ORIGIN
+        }
+        crossOriginEmbedderPolicy {
+            policy =
+                CrossOriginEmbedderPolicyHeaderWriter.CrossOriginEmbedderPolicy.REQUIRE_CORP
         }
     }
 

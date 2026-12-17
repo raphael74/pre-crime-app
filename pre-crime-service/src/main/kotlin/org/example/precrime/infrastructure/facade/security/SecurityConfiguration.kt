@@ -21,6 +21,9 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy
 import org.springframework.security.web.csrf.*
+import org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter
+import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
 import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter.HeaderValue
 import org.springframework.util.StringUtils
 import java.util.function.Supplier
@@ -92,8 +95,7 @@ class SecurityConfiguration {
         }
         referrerPolicy {
             policy =
-                org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy
-                    .STRICT_ORIGIN_WHEN_CROSS_ORIGIN
+                ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN
         }
         httpStrictTransportSecurity {
             includeSubDomains = true
@@ -102,23 +104,19 @@ class SecurityConfiguration {
         }
         contentSecurityPolicy {
             policyDirectives =
-                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-                    "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"
+                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"
         }
         permissionsPolicy {
             policy =
-                "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), " +
-                    "microphone=(), payment=(), usb=()"
+                "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
         }
         crossOriginOpenerPolicy {
             policy =
-                org.springframework.security.web.header.writers.CrossOriginOpenerPolicyHeaderWriter.CrossOriginOpenerPolicy
-                    .SAME_ORIGIN
+                CrossOriginOpenerPolicyHeaderWriter.CrossOriginOpenerPolicy.SAME_ORIGIN
         }
         crossOriginResourcePolicy {
             policy =
-                org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy
-                    .SAME_ORIGIN
+                CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy.SAME_ORIGIN
         }
     }
 

@@ -12,7 +12,7 @@ trim_trailing_whitespace = true
 
 [*.{kt,kts}]
 ktlint_code_style = ktlint_official
-ktlint_no-wildcard-imports = disabled
+ktlint_standard_no-wildcard-imports = disabled
 max_line_length = 140
 
 [*.{json,yml,yaml}]

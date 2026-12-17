@@ -37,10 +37,10 @@ class ValidEntity(
 
 @Entity
 class MethodIdentityEntity(
-    val key: String,
+    val key: ValidId,
 ) {
     @Identity
-    fun identityKey(): String = key
+    fun identityKey(): ValidId = key
 }
 
 @ValueObject

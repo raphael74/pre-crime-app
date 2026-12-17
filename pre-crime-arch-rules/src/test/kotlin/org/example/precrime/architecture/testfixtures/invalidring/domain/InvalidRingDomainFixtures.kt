@@ -2,6 +2,10 @@ package org.example.precrime.architecture.testfixtures.invalidring.domain
 
 import org.example.precrime.stereotype.*
 
+data class RingId(
+    val value: String,
+) : Identifier
+
 @DomainRing
 object DomainRingMarker
 
@@ -13,5 +17,5 @@ class ApplicationServiceInDomainRing
 @ApplicationRing
 @Aggregate
 class TypeLevelMisplacedAggregate(
-    @Identity val id: String,
+    @Identity val id: RingId,
 )

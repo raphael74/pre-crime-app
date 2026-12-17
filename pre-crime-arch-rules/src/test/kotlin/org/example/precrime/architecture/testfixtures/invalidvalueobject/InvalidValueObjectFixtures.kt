@@ -5,14 +5,18 @@ import org.example.precrime.stereotype.*
 @DomainRing
 object DomainRingMarker
 
+data class RefId(
+    val value: String,
+) : Identifier
+
 @Aggregate
 class ReferencedAggregate(
-    @Identity val id: String,
+    @Identity val id: RefId,
 )
 
 @Entity
 class ReferencedEntity(
-    @Identity val id: String,
+    @Identity val id: RefId,
 )
 
 class PlainIdentifiable(

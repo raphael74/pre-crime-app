@@ -2,17 +2,21 @@ package org.example.precrime.architecture.testfixtures.invalidring.application
 
 import org.example.precrime.stereotype.*
 
+data class RingId(
+    val value: String,
+) : Identifier
+
 @ApplicationRing
 object ApplicationRingMarker
 
 @Aggregate
 class AggregateInApplicationRing(
-    @Identity val id: String,
+    @Identity val id: RingId,
 )
 
 @Entity
 class EntityInApplicationRing(
-    @Identity val id: String,
+    @Identity val id: RingId,
 )
 
 @ValueObject

@@ -16,7 +16,6 @@ class AuditApplicationService(
 ) {
     private val logger = LoggerFactory.getLogger(javaClass)
 
-    @DomainEventHandler
     fun logEvent(
         eventType: String,
         payload: String,

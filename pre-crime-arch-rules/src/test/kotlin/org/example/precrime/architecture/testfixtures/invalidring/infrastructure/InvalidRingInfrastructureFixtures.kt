@@ -2,12 +2,16 @@ package org.example.precrime.architecture.testfixtures.invalidring.infrastructur
 
 import org.example.precrime.stereotype.*
 
+data class RingId(
+    val value: String,
+) : Identifier
+
 @InfrastructureRing
 object InfrastructureRingMarker
 
 @Aggregate
 class AggregateInInfrastructureRing(
-    @Identity val id: String,
+    @Identity val id: RingId,
 )
 
 @DomainService

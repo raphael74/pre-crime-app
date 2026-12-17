@@ -4,6 +4,7 @@ import com.tngtech.archunit.core.domain.*
 import com.tngtech.archunit.lang.*
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields
+import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods
 import org.example.precrime.stereotype.*
 
 /**
@@ -11,8 +12,13 @@ import org.example.precrime.stereotype.*
  * [org.example.precrime.stereotype], modelled on the rule factory previously provided by jMolecules'
  * `JMoleculesDddRules`. The rules verify that:
  *  - aggregates and entities declare an `@Identity`,
+ *  - identity members are typed as [Identifier],
  *  - aggregates do not reference other aggregates directly (identifier or association references instead),
- *  - value objects and identifiers do not refer to identifiables, and
+ *  - value objects and identifiers do not refer to identifiables,
+ *  - value objects, identifiers and domain events are immutable,
+ *  - domain event payloads do not refer to identifiables,
+ *  - domain event handlers are well-formed application-service methods,
+ *  - repository and domain infrastructure-service ports are interfaces, and
  *  - types carrying a class-level stereotype annotation reside in the onion ring matching that stereotype
  *    (e.g. aggregates reside in the domain ring, application services in the application ring and infrastructure
  *    services in the infrastructure ring).
@@ -26,8 +32,15 @@ object ArchitectureDddRules {
     fun all(): ArchRule =
         CompositeArchRule
             .of(annotatedEntitiesAndAggregatesNeedToHaveAnIdentity())
+            .and(identityMustBeTypedAsIdentifier())
             .and(aggregateReferencesShouldBeViaIdOrAssociation())
             .and(valueObjectsMustNotReferToIdentifiables())
+            .and(valueObjectsAndIdentifiersShouldBeImmutable())
+            .and(domainEventsShouldBeImmutable())
+            .and(domainEventsMustNotReferToIdentifiables())
+            .and(domainEventHandlersShouldBeWellFormed())
+            .and(repositoriesShouldBeInterfaces())
+            .and(domainInfrastructureServicesShouldBeInterfaces())
             .and(stereotypedTypesShouldResideInMatchingRing())
             .allowEmptyShould(true)
 
@@ -38,6 +51,15 @@ object ArchitectureDddRules {
             .and()
             .areNotAnnotations()
             .should(DeclaresIdentityCondition())
+            .allowEmptyShould(true)
+
+    /** Identity fields/methods on aggregates and entities must be typed as an Identifier. */
+    fun identityMustBeTypedAsIdentifier(): ArchRule =
+        classes()
+            .that(describedPredicate<JavaClass>("are annotated with @Aggregate or @Entity") { it.isAnnotatedIdentifiable() })
+            .and()
+            .areNotAnnotations()
+            .should(IdentityTypeCondition())
             .allowEmptyShould(true)
 
     /** Aggregates must not reference other aggregates directly; use identifier or association references instead. */
@@ -55,6 +77,61 @@ object ArchitectureDddRules {
             .that(nonSyntheticNonStaticField())
             .and(ownerMatches("are declared in a value object or identifier") { it.isValueObject() || it.isIdentifier() })
             .should(ValueObjectFieldCondition())
+            .allowEmptyShould(true)
+
+    /** Value objects and identifiers must be immutable (no non-static, non-synthetic non-final fields). */
+    fun valueObjectsAndIdentifiersShouldBeImmutable(): ArchRule =
+        classes()
+            .that(describedPredicate<JavaClass>("are a value object or identifier") { it.isValueObject() || it.isIdentifier() })
+            .and()
+            .areNotAnnotations()
+            .and()
+            .areNotEnums()
+            .should(ImmutableTypeCondition("Value objects and identifiers"))
+            .allowEmptyShould(true)
+
+    /** Domain events must be immutable facts. */
+    fun domainEventsShouldBeImmutable(): ArchRule =
+        classes()
+            .that(describedPredicate<JavaClass>("are annotated with @DomainEvent") { it.isMetaAnnotatedWith(DomainEvent::class.java) })
+            .and()
+            .areNotAnnotations()
+            .should(ImmutableTypeCondition("Domain events"))
+            .allowEmptyShould(true)
+
+    /** Domain events must not reference aggregates or entities; carry identifiers/value objects instead. */
+    fun domainEventsMustNotReferToIdentifiables(): ArchRule =
+        fields()
+            .that(nonSyntheticNonStaticField())
+            .and(ownerMatches("are declared in a domain event") { it.isMetaAnnotatedWith(DomainEvent::class.java) })
+            .should(EventPayloadCondition())
+            .allowEmptyShould(true)
+
+    /** Domain event handlers must be declared on application services, take one domain event, and return void. */
+    fun domainEventHandlersShouldBeWellFormed(): ArchRule =
+        methods()
+            .that(
+                describedPredicate<JavaMethod>("are annotated with @DomainEventHandler") {
+                    it.isMetaAnnotatedWith(DomainEventHandler::class.java)
+                },
+            ).should(DomainEventHandlerCondition())
+            .allowEmptyShould(true)
+
+    /** Repository ports must be interfaces. */
+    fun repositoriesShouldBeInterfaces(): ArchRule =
+        classes()
+            .that(describedPredicate<JavaClass>("are annotated with @Repository") { it.isMetaAnnotatedWith(Repository::class.java) })
+            .should(InterfaceStereotypeCondition("@Repository"))
+            .allowEmptyShould(true)
+
+    /** Domain infrastructure-service ports must be interfaces. */
+    fun domainInfrastructureServicesShouldBeInterfaces(): ArchRule =
+        classes()
+            .that(
+                describedPredicate<JavaClass>("are annotated with @InfrastructureService") {
+                    it.isMetaAnnotatedWith(InfrastructureService::class.java)
+                },
+            ).should(InterfaceStereotypeCondition("@InfrastructureService"))
             .allowEmptyShould(true)
 
     /**
@@ -110,6 +187,44 @@ object ArchitectureDddRules {
         }
     }
 
+    private class IdentityTypeCondition :
+        ArchCondition<JavaClass>("have @${Identity::class.simpleName} members typed as ${Identifier::class.simpleName}") {
+        override fun check(
+            item: JavaClass,
+            events: ConditionEvents,
+        ) {
+            item.allFields
+                .filter { it.isMetaAnnotatedWith(Identity::class.java) }
+                .forEach { field ->
+                    val rawType = field.rawType
+                    val identifierTyped =
+                        rawType.isAssignableTo(Identifier::class.java) || field.hasMangledIdentifierAccessor()
+                    if (!identifierTyped) {
+                        events.add(
+                            SimpleConditionEvent.violated(
+                                item,
+                                "Identity field ${item.abbreviatedName()}.${field.name} must be typed as ${Identifier::class.simpleName} " +
+                                    "but is ${rawType.abbreviatedName()}",
+                            ),
+                        )
+                    }
+                }
+            item.allMethods
+                .filter { it.isMetaAnnotatedWith(Identity::class.java) }
+                .forEach { method ->
+                    if (!method.rawReturnType.isAssignableTo(Identifier::class.java)) {
+                        events.add(
+                            SimpleConditionEvent.violated(
+                                item,
+                                "Identity method ${item.abbreviatedName()}.${method.name}() must return ${Identifier::class.simpleName} " +
+                                    "but returns ${method.rawReturnType.abbreviatedName()}",
+                            ),
+                        )
+                    }
+                }
+        }
+    }
+
     private class AggregateReferenceCondition :
         ArchCondition<JavaField>("use an identifier reference or Association instead of referencing an aggregate root") {
         override fun check(
@@ -123,6 +238,113 @@ object ArchitectureDddRules {
                         "(${item.rawType.abbreviatedName()}). Rather use an identifier reference or Association!",
                 ),
             )
+        }
+    }
+
+    private class ImmutableTypeCondition(
+        private val subject: String,
+    ) : ArchCondition<JavaClass>("be immutable (have only final instance fields)") {
+        override fun check(
+            item: JavaClass,
+            events: ConditionEvents,
+        ) {
+            item.fields
+                .filter { !it.modifiers.contains(JavaModifier.STATIC) && !it.modifiers.contains(JavaModifier.SYNTHETIC) }
+                .filter { !it.modifiers.contains(JavaModifier.FINAL) }
+                .forEach { field ->
+                    events.add(
+                        SimpleConditionEvent.violated(
+                            item,
+                            "$subject must be immutable, but ${item.abbreviatedName()}.${field.name} is not final",
+                        ),
+                    )
+                }
+        }
+    }
+
+    private class EventPayloadCondition :
+        ArchCondition<JavaField>("not refer to identifiables (use identifiers or value objects instead)") {
+        override fun check(
+            item: JavaField,
+            events: ConditionEvents,
+        ) {
+            val identifiableTypes = item.referencedIdentifiableTypes()
+            identifiableTypes.forEach { type ->
+                events.add(
+                    SimpleConditionEvent.violated(
+                        item,
+                        "Domain event field ${item.owner.abbreviatedName()}.${item.name} refers to identifiable " +
+                            "${type.abbreviatedName()}; use an identifier or value object instead",
+                    ),
+                )
+            }
+        }
+    }
+
+    private class DomainEventHandlerCondition :
+        ArchCondition<JavaMethod>("be declared on an application service, take one domain event, and return void") {
+        override fun check(
+            item: JavaMethod,
+            events: ConditionEvents,
+        ) {
+            val owner = item.owner
+            if (!owner.isMetaAnnotatedWith(ApplicationService::class.java)) {
+                events.add(
+                    SimpleConditionEvent.violated(
+                        item,
+                        "Method ${owner.abbreviatedName()}.${item.name}(..) is annotated with " +
+                            "@${DomainEventHandler::class.simpleName} but is not declared on an " +
+                            "@${ApplicationService::class.simpleName}",
+                    ),
+                )
+            }
+            val parameters = item.rawParameterTypes
+            if (parameters.size != 1) {
+                events.add(
+                    SimpleConditionEvent.violated(
+                        item,
+                        "Method ${owner.abbreviatedName()}.${item.name}(..) must declare exactly one domain event parameter but declares ${parameters.size}",
+                    ),
+                )
+            } else {
+                val parameterType = parameters.single()
+                if (!parameterType.isMetaAnnotatedWith(DomainEvent::class.java)) {
+                    events.add(
+                        SimpleConditionEvent.violated(
+                            item,
+                            "Method ${owner.abbreviatedName()}.${item.name}(..) parameter must be annotated with " +
+                                "@${DomainEvent::class.simpleName} but is ${parameterType.abbreviatedName()}",
+                        ),
+                    )
+                }
+            }
+            val returnType = item.rawReturnType
+            if (returnType.name != "void" && returnType.name != "kotlin.Unit") {
+                events.add(
+                    SimpleConditionEvent.violated(
+                        item,
+                        "Method ${owner.abbreviatedName()}.${item.name}(..) must return void but returns ${returnType.abbreviatedName()}",
+                    ),
+                )
+            }
+        }
+    }
+
+    private class InterfaceStereotypeCondition(
+        private val stereotype: String,
+    ) : ArchCondition<JavaClass>("be an interface") {
+        override fun check(
+            item: JavaClass,
+            events: ConditionEvents,
+        ) {
+            if (!item.isInterface) {
+                events.add(
+                    SimpleConditionEvent.violated(
+                        item,
+                        "$stereotype type ${item.abbreviatedName()} must be an interface but is a concrete type",
+                    ),
+                )
+            }
         }
     }
 
@@ -198,6 +420,16 @@ object ArchitectureDddRules {
             fieldType.flattenedTypeArguments().any { it.toErasure().isMetaAnnotatedWith(Aggregate::class.java) }
     }
 
+    /** Identifiable types referenced by this field, directly or as collection/map element types. */
+    private fun JavaField.referencedIdentifiableTypes(): List<JavaClass> {
+        val candidates =
+            when (val fieldType = type) {
+                is JavaParameterizedType -> fieldType.flattenedTypeArguments().map { it.toErasure() }
+                else -> listOf(rawType)
+            }
+        return candidates.filter { it.isIdentifiable() }
+    }
+
     private fun JavaParameterizedType.flattenedTypeArguments(): List<JavaType> {
         val raw = toErasure()
         val unwrap =
@@ -211,6 +443,19 @@ object ArchitectureDddRules {
         describedPredicate<JavaField>("are non-synthetic, non-static fields") { field ->
             !field.modifiers.contains(JavaModifier.STATIC) && !field.modifiers.contains(JavaModifier.SYNTHETIC)
         }
+
+    /**
+     * Kotlin inline value classes are erased at runtime (e.g. an Identifier-typed field becomes UUID/long),
+     * but Kotlin keeps the value-class type in mangled accessor names like getId-ZTI6LTA(). When such a mangled
+     * accessor exists, the declared Kotlin type is an inline value class; we accept it as the identifier type check
+     * cannot be resolved from erased bytecode alone.
+     */
+    private fun JavaField.hasMangledIdentifierAccessor(): Boolean {
+        val cap = name.replaceFirstChar { it.uppercase() }
+        return owner.methods.any { method ->
+            method.name.startsWith("get$cap-") || method.name.startsWith("is$cap-")
+        }
+    }
 
     private fun ownerMatches(
         description: String,

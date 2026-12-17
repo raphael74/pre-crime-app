@@ -42,6 +42,17 @@ class ArchitectureDddRulesTest {
     }
 
     @Test
+    fun `valid fixtures should pass identity type, immutability, event and port rules`() {
+        ArchitectureDddRules.identityMustBeTypedAsIdentifier().check(importPackage(VALID_PACKAGE))
+        ArchitectureDddRules.valueObjectsAndIdentifiersShouldBeImmutable().check(importPackage(VALID_PACKAGE))
+        ArchitectureDddRules.domainEventsShouldBeImmutable().check(importPackage(VALID_PACKAGE))
+        ArchitectureDddRules.domainEventsMustNotReferToIdentifiables().check(importPackage(VALID_PACKAGE))
+        ArchitectureDddRules.domainEventHandlersShouldBeWellFormed().check(importPackage(VALID_PACKAGE))
+        ArchitectureDddRules.repositoriesShouldBeInterfaces().check(importPackage(VALID_PACKAGE))
+        ArchitectureDddRules.domainInfrastructureServicesShouldBeInterfaces().check(importPackage(VALID_PACKAGE))
+    }
+
+    @Test
     fun `ring-valid fixtures should pass the ring rule`() {
         ArchitectureDddRules
             .stereotypedTypesShouldResideInMatchingRing()
@@ -61,6 +72,18 @@ class ArchitectureDddRulesTest {
             "NoIdentityAggregate",
             "NoIdentityEntity",
             "must declare a field or a method annotated with @Identity",
+        )
+    }
+
+    @Test
+    fun `identity members not typed as Identifier should violate the identity type rule`() {
+        assertViolates(
+            ArchitectureDddRules.identityMustBeTypedAsIdentifier(),
+            importPackage(INVALID_IDENTITY_TYPE_PACKAGE),
+            "StringIdAggregate.id",
+            "StringIdEntity.id",
+            "StringMethodIdAggregate.id()",
+            "must be typed as Identifier",
         )
     }
 
@@ -177,5 +200,7 @@ class ArchitectureDddRulesTest {
             "org.example.precrime.architecture.testfixtures.invalidvalueobject"
         const val VALID_RING_PACKAGE = "org.example.precrime.architecture.testfixtures.ringvalid"
         const val INVALID_RING_PACKAGE = "org.example.precrime.architecture.testfixtures.invalidring"
+        const val INVALID_IDENTITY_TYPE_PACKAGE =
+            "org.example.precrime.architecture.testfixtures.invalididentitytype"
     }
 }

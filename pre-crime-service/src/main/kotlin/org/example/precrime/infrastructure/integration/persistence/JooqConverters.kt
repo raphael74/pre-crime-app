@@ -9,7 +9,7 @@ import org.example.precrime.domain.statistic.StatisticId
 import org.example.precrime.domain.vision.VisionId
 import org.example.precrime.infrastructure.integration.event.OutboxId
 import org.jooq.impl.AbstractConverter
-import java.util.UUID
+import java.util.*
 
 class AggregateVersionConverter : AbstractConverter<Long, AggregateVersion>(Long::class.javaObjectType, AggregateVersion::class.java) {
     override fun from(t: Long?): AggregateVersion? = t?.let { AggregateVersion(it) }

@@ -12,11 +12,7 @@ import org.example.precrime.domain.prearrest.PreArrestExecutedEvent
 import org.example.precrime.domain.prearrest.PreArrestId
 import org.example.precrime.domain.prearrest.PreArrestRepository
 import org.example.precrime.domain.statistic.StatisticRepository
-import org.example.precrime.domain.vision.CrimeForeseenEvent
-import org.example.precrime.domain.vision.CrimeType
-import org.example.precrime.domain.vision.VisionFactory
-import org.example.precrime.domain.vision.VisionId
-import org.example.precrime.domain.vision.VisionRepository
+import org.example.precrime.domain.vision.*
 import org.example.precrime.stereotype.ApplicationService
 import org.example.precrime.stereotype.DomainEventHandler
 import org.slf4j.LoggerFactory

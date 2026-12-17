@@ -1,16 +1,6 @@
 package org.example.precrime.architecture.testfixtures.invalidring.application
 
-import org.example.precrime.stereotype.Aggregate
-import org.example.precrime.stereotype.ApplicationRing
-import org.example.precrime.stereotype.DomainEvent
-import org.example.precrime.stereotype.DomainService
-import org.example.precrime.stereotype.Entity
-import org.example.precrime.stereotype.Externalized
-import org.example.precrime.stereotype.Factory
-import org.example.precrime.stereotype.Identity
-import org.example.precrime.stereotype.InfrastructureService
-import org.example.precrime.stereotype.Repository
-import org.example.precrime.stereotype.ValueObject
+import org.example.precrime.stereotype.*
 
 @ApplicationRing
 object ApplicationRingMarker

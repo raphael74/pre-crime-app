@@ -83,8 +83,11 @@
                 </forcedType>
                 <forcedType>
                     <userType>org.example.precrime.domain.perpetrator.PerpetratorId</userType>
-                    <converter>org.example.precrime.infrastructure.integration.persistence.PerpetratorIdConverter</converter>
-                    <includeExpression>perpetrator\.id|vision\.perpetrator_id|pre_arrest\.perpetrator_id|pre_apology\.perpetrator_id</includeExpression>
+                    <converter>org.example.precrime.infrastructure.integration.persistence.PerpetratorIdConverter
+                    </converter>
+                    <includeExpression>
+                        perpetrator\.id|vision\.perpetrator_id|pre_arrest\.perpetrator_id|pre_apology\.perpetrator_id
+                    </includeExpression>
                 </forcedType>
             </forcedTypes>
 

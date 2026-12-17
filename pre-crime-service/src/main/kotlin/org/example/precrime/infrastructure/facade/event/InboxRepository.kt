@@ -1,7 +1,7 @@
 package org.example.precrime.infrastructure.facade.event
 
 import java.time.OffsetDateTime
-import java.util.UUID
+import java.util.*
 
 interface InboxRepository {
     fun insertIfNotExists(

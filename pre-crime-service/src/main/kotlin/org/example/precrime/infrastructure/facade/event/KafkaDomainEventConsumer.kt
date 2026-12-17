@@ -18,7 +18,7 @@ import org.springframework.messaging.handler.annotation.Header
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.ObjectMapper
-import java.util.UUID
+import java.util.*
 
 private const val PRE_CRIME_GROUP = "pre-crime-group"
 private const val PRE_CRIME_AUDIT_GROUP = "pre-crime-audit-group"

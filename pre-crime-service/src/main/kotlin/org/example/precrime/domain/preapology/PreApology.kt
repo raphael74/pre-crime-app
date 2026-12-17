@@ -4,14 +4,9 @@ import org.example.precrime.domain.DomainEventPublisher
 import org.example.precrime.domain.perpetrator.PerpetratorId
 import org.example.precrime.domain.prearrest.PreArrestId
 import org.example.precrime.domain.vision.CrimeType
-import org.example.precrime.stereotype.Aggregate
-import org.example.precrime.stereotype.DomainEvent
-import org.example.precrime.stereotype.Factory
-import org.example.precrime.stereotype.Identifier
-import org.example.precrime.stereotype.Identity
-import org.example.precrime.stereotype.ValueObject
+import org.example.precrime.stereotype.*
 import java.time.OffsetDateTime
-import java.util.UUID
+import java.util.*
 
 @Aggregate
 class PreApology(

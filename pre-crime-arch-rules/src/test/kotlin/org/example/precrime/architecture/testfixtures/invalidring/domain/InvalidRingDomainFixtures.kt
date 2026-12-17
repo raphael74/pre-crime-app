@@ -1,10 +1,6 @@
 package org.example.precrime.architecture.testfixtures.invalidring.domain
 
-import org.example.precrime.stereotype.Aggregate
-import org.example.precrime.stereotype.ApplicationRing
-import org.example.precrime.stereotype.ApplicationService
-import org.example.precrime.stereotype.DomainRing
-import org.example.precrime.stereotype.Identity
+import org.example.precrime.stereotype.*
 
 @DomainRing
 object DomainRingMarker

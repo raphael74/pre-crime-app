@@ -1,12 +1,6 @@
 package org.example.precrime.architecture.testfixtures.invalidvalueobject
 
-import org.example.precrime.stereotype.Aggregate
-import org.example.precrime.stereotype.DomainRing
-import org.example.precrime.stereotype.Entity
-import org.example.precrime.stereotype.Identifiable
-import org.example.precrime.stereotype.Identifier
-import org.example.precrime.stereotype.Identity
-import org.example.precrime.stereotype.ValueObject
+import org.example.precrime.stereotype.*
 
 @DomainRing
 object DomainRingMarker

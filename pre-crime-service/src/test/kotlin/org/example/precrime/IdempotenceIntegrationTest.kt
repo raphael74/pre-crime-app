@@ -4,16 +4,12 @@ import org.assertj.core.api.Assertions.assertThat
 import org.example.precrime.domain.perpetrator.Perpetrator
 import org.example.precrime.domain.perpetrator.PerpetratorRepository
 import org.example.precrime.domain.prearrest.PreArrestRepository
-import org.example.precrime.domain.vision.CrimeForeseenEvent
-import org.example.precrime.domain.vision.CrimeType
-import org.example.precrime.domain.vision.Vision
-import org.example.precrime.domain.vision.VisionId
-import org.example.precrime.domain.vision.VisionRepository
+import org.example.precrime.domain.vision.*
 import org.example.precrime.infrastructure.facade.event.KafkaDomainEventConsumer
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.time.OffsetDateTime
-import java.util.UUID
+import java.util.*
 
 @IntegrationTest
 @org.springframework.transaction.annotation.Transactional

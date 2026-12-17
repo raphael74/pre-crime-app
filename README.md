@@ -231,7 +231,8 @@ sequenceDiagram
 - `pre-crime-stereotype`: DDD/Onion stereotype annotations and marker interfaces.
 - `pre-crime-arch-rules`: Reusable ArchUnit rule definitions for the project's DDD/Onion stereotypes.
 - `pre-crime-service`: Spring Boot backend (domain, application, infrastructure); packaged as `pre-crime-app.jar`.
-- `pre-crime-gui`: Angular frontend (directory `pre-crime-gui/`, npm package `precrime-ui`; Maven `pom` wrapper, built with Yarn/Angular).
+- `pre-crime-gui`: Angular frontend (directory `pre-crime-gui/`, npm package `precrime-ui`; Maven `pom` wrapper, built
+  with Yarn/Angular).
 
 ## Technical Stack
 
@@ -279,7 +280,8 @@ Lint: `./mvnw validate` (auto-fix with `./mvnw com.github.gantsign.maven:ktlint-
 
 ### Frontend
 
-The frontend features a "HUD" (Heads-Up Display) aesthetic. Navigate to the `pre-crime-gui` directory and start the dev server:
+The frontend features a "HUD" (Heads-Up Display) aesthetic. Navigate to the `pre-crime-gui` directory and start the dev
+server:
 
 ```bash
 cd pre-crime-gui
@@ -323,7 +325,8 @@ npx antora antora-playbook.yml
 - **Onion Constraints**: Architectural boundaries are enforced by **ArchUnit** (using the stereotype annotations in
   `org.example.precrime.stereotype`) in `ArchitectureTest.kt`.
 - **Domain First**: Business logic resides strictly in the `domain` package and should have no dependencies on external
-  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`, provided by the `pre-crime-stereotype` module).
+  frameworks (except the stereotype annotations in `org.example.precrime.stereotype`, provided by the
+  `pre-crime-stereotype` module).
 - **Type-Safe SQL**: All database interactions use **jOOQ**.
 - **Reliable Messaging**: Never publish directly to Kafka from the application service. Use `DomainEventPublisher`,
   which persists events to the `outbox` table within the same transaction.

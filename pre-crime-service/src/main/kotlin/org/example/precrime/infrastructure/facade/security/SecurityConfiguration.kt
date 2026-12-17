@@ -20,12 +20,7 @@ import org.springframework.security.web.access.HttpStatusAccessDeniedHandler
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository
-import org.springframework.security.web.csrf.CsrfFilter
-import org.springframework.security.web.csrf.CsrfToken
-import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler
-import org.springframework.security.web.csrf.CsrfTokenRequestHandler
-import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler
+import org.springframework.security.web.csrf.*
 import org.springframework.security.web.header.writers.XXssProtectionHeaderWriter.HeaderValue
 import org.springframework.util.StringUtils
 import java.util.function.Supplier
@@ -108,12 +103,12 @@ class SecurityConfiguration {
         contentSecurityPolicy {
             policyDirectives =
                 "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
-                "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"
+                    "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'"
         }
         permissionsPolicy {
             policy =
                 "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), " +
-                "microphone=(), payment=(), usb=()"
+                    "microphone=(), payment=(), usb=()"
         }
         crossOriginOpenerPolicy {
             policy =

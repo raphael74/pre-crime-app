@@ -1,10 +1,6 @@
 package org.example.precrime.infrastructure.integration.persistence
 
-import org.example.precrime.domain.preapology.ApologyLetter
-import org.example.precrime.domain.preapology.Compensation
-import org.example.precrime.domain.preapology.PreApology
-import org.example.precrime.domain.preapology.PreApologyId
-import org.example.precrime.domain.preapology.PreApologyRepository
+import org.example.precrime.domain.preapology.*
 import org.example.precrime.infrastructure.integration.persistence.jooq.tables.references.PRE_APOLOGY
 import org.jooq.DSLContext
 import org.jooq.Record

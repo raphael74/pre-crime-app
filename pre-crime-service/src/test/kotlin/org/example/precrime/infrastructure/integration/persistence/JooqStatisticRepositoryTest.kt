@@ -6,7 +6,7 @@ import org.example.precrime.domain.statistic.StatisticId
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.transaction.annotation.Transactional
-import java.util.UUID
+import java.util.*
 
 @IntegrationTest
 @Transactional

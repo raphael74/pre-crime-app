@@ -1,32 +1,10 @@
 package org.example.precrime.architecture
 
-import com.tngtech.archunit.core.domain.JavaClass
-import com.tngtech.archunit.core.domain.JavaField
-import com.tngtech.archunit.core.domain.JavaModifier
-import com.tngtech.archunit.core.domain.JavaParameterizedType
-import com.tngtech.archunit.core.domain.JavaType
-import com.tngtech.archunit.lang.ArchCondition
-import com.tngtech.archunit.lang.ArchRule
-import com.tngtech.archunit.lang.CompositeArchRule
-import com.tngtech.archunit.lang.ConditionEvents
-import com.tngtech.archunit.lang.SimpleConditionEvent
+import com.tngtech.archunit.core.domain.*
+import com.tngtech.archunit.lang.*
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields
-import org.example.precrime.stereotype.Aggregate
-import org.example.precrime.stereotype.ApplicationRing
-import org.example.precrime.stereotype.ApplicationService
-import org.example.precrime.stereotype.DomainEvent
-import org.example.precrime.stereotype.DomainRing
-import org.example.precrime.stereotype.DomainService
-import org.example.precrime.stereotype.Entity
-import org.example.precrime.stereotype.Externalized
-import org.example.precrime.stereotype.Factory
-import org.example.precrime.stereotype.Identifiable
-import org.example.precrime.stereotype.Identifier
-import org.example.precrime.stereotype.Identity
-import org.example.precrime.stereotype.InfrastructureService
-import org.example.precrime.stereotype.Repository
-import org.example.precrime.stereotype.ValueObject
+import org.example.precrime.stereotype.*
 
 /**
  * DDD ArchUnit rules written against the stereotype annotations and marker types in

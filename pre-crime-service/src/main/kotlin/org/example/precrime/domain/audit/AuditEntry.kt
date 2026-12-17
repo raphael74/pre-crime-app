@@ -4,7 +4,7 @@ import org.example.precrime.stereotype.Aggregate
 import org.example.precrime.stereotype.Identifier
 import org.example.precrime.stereotype.Identity
 import java.time.OffsetDateTime
-import java.util.UUID
+import java.util.*
 
 @Aggregate
 data class AuditEntry(

@@ -8,11 +8,12 @@ import org.example.precrime.domain.vision.*
 import org.example.precrime.infrastructure.facade.event.KafkaDomainEventConsumer
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.transaction.annotation.Transactional
 import java.time.OffsetDateTime
 import java.util.*
 
 @IntegrationTest
-@org.springframework.transaction.annotation.Transactional
+@Transactional
 class IdempotenceIntegrationTest(
     @Autowired private val consumer: KafkaDomainEventConsumer,
     @Autowired private val preArrestRepository: PreArrestRepository,

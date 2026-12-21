@@ -25,12 +25,5 @@ internal class ArchitectureTest {
     val ddd: ArchRule = ArchitectureDddRules.all()
 
     @ArchTest
-    val onion: ArchRule = ArchitectureOnionRules.ensureOnion()
-
-    @ArchTest
-    val domainShouldNotDependOnFrameworks: ArchRule = ArchitectureOnionRules.domainShouldNotDependOnFrameworks()
-
-    @ArchTest
-    val applicationShouldOnlyDependOnDomainAndLimitedSpring: ArchRule =
-        ArchitectureOnionRules.applicationShouldOnlyDependOnDomainAndLimitedSpring()
+    val onion: ArchRule = ArchitectureOnionRules.all()
 }

@@ -41,11 +41,6 @@ management:
       show-groups: false
 jooq:
   sql-dialect: postgres
-springdoc:
-  api-docs:
-    enabled: false
-  swagger-ui:
-    enabled: false
 precrime:
   security:
     username: ${PRECRIME_SECURITY_USERNAME:precog}

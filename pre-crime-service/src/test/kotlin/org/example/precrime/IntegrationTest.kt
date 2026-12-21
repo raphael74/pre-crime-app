@@ -14,10 +14,17 @@ import org.springframework.test.context.ActiveProfiles
 @SpringBootTest
 @EmbeddedKafka(
     topics = [
-        CRIME_FORESEEN_EVENT_TOPIC, PRE_ARREST_EXECUTED_EVENT_TOPIC,
-        PRE_ARREST_CANCELLED_EVENT_TOPIC, PRE_APOLOGY_ISSUED_EVENT_TOPIC,
+        CRIME_FORESEEN_EVENT_TOPIC,
+        PRE_ARREST_EXECUTED_EVENT_TOPIC,
+        PRE_ARREST_CANCELLED_EVENT_TOPIC,
+        PRE_APOLOGY_ISSUED_EVENT_TOPIC,
     ],
     partitions = 1,
+    brokerProperties = [
+        "offsets.topic.replication.factor=1",
+        "transaction.state.log.replication.factor=1",
+        "transaction.state.log.min.isr=1",
+    ],
     controlledShutdown = true,
 )
 @ActiveProfiles("integration-test")

@@ -5,3 +5,11 @@ spring:
   kafka:
     consumer:
       auto-offset-reset: earliest
+logging:
+  level:
+    kafka.server.DefaultAutoTopicCreationManager: ERROR
+    org.apache.kafka.controller.QuorumController: ERROR
+    org.apache.kafka.clients.NetworkClient: ERROR
+    com.zaxxer.hikari: WARN
+    org.flywaydb.core: WARN
+    org.springframework: WARN

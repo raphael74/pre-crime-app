@@ -51,7 +51,7 @@ This is where the **business logic** lives. It has **no dependencies** on any ex
 Allowed dependencies:
 
 * Language standard library
-* DDD annotation libraries (these are compile-only markers)
+* This project's DDD stereotype annotations in `org.example.precrime.stereotype` (plain markers with no framework dependency)
 * Other domain classes
 
 Contains:
@@ -116,41 +116,45 @@ This ring **implements** the interfaces defined in the domain ring. The domain n
 
 === Package Structure
 
-A typical Onion Architecture project mirrors the rings in its package layout:
+A typical Onion Architecture project mirrors the rings in its package layout. The layout used in this repository (backend module `pre-crime-service`) is:
 
 [source]
 ----
-com.example.myapp/
-├── domain/                  # Innermost ring
-│   ├── order/
-│   │   ├── Order.kt             # @AggregateRoot
-│   │   ├── OrderItem.kt         # @Entity (inside the Order aggregate)
-│   │   ├── OrderRepository.kt   # @Repository interface
-│   │   ├── OrderId.kt           # Identity value object
-│   │   ├── OrderPlacedEvent.kt  # @DomainEvent
-│   │   └── Money.kt             # @ValueObject
-│   ├── payment/
-│   │   ├── Payment.kt
-│   │   └── PaymentRepository.kt
-│   └── shared/
-│       └── DomainEventPublisher.kt  # Interface
-├── application/             # Middle ring
-│   ├── OrderService.kt
-│   └── PaymentService.kt
-└── infrastructure/          # Outermost ring
-    ├── facade/
-    │   ├── rest/
-    │   │   └── OrderController.kt
-    │   └── messaging/
-    │       └── KafkaEventConsumer.kt
-    └── integration/
-        ├── persistence/
-        │   └── JooqOrderRepository.kt
-        └── messaging/
-            └── KafkaEventPublisher.kt
+org.example.precrime/
+├── domain/                       # Innermost ring (@DomainRing on DomainRingMarker)
+│   ├── DomainRingMarker.kt       # Ring marker object (Kotlin cannot annotate packages)
+│   ├── AggregateVersion.kt       # @ValueObject
+│   ├── DomainEventPublisher.kt   # Port interface
+│   ├── vision/
+│   │   ├── Vision.kt             # @Aggregate, @Identity, @Factory, @DomainEvent
+│   │   └── VisionRepository.kt   # @Repository interface
+│   ├── perpetrator/
+│   │   ├── Perpetrator.kt        # @Aggregate
+│   │   └── PerpetratorRepository.kt
+│   ├── prearrest/
+│   │   ├── PreArrest.kt          # @Aggregate, @DomainEvent
+│   │   └── PreArrestRepository.kt
+│   └── preapology/
+│       ├── PreApology.kt         # @Aggregate
+│       ├── PreApologyDomainService.kt   # @DomainService
+│       ├── PreApologyLetterService.kt   # @InfrastructureService port
+│       └── PreApologyRepository.kt
+├── application/                  # Middle ring (@ApplicationRing on ApplicationRingMarker)
+│   ├── ApplicationRingMarker.kt
+│   └── PreCrimeApplicationService.kt   # @ApplicationService, @DomainEventHandler
+└── infrastructure/               # Outermost ring (@InfrastructureRing on InfrastructureRingMarker)
+    ├── InfrastructureRingMarker.kt
+    ├── facade/                   # Inbound adapters (driving the application)
+    │   ├── rest/                 # REST controllers
+    │   └── event/                # Kafka consumers, inbox
+    └── integration/              # Outbound adapters (driven by the application)
+        ├── persistence/          # jOOQ repository implementations
+        └── event/                # Transactional outbox publisher and processor
 ----
 
-The top-level packages (`domain`, `application`, `infrastructure`) reflect the technical rings. The packages _inside_ the domain ring (`order`, `payment`) are **Modules** in the DDD sense: they are named after domain concepts and are part of the Ubiquitous Language (see <<Modules>>). The infrastructure layer is further spit into 2 sub packages facade and integration. In ISC-EJPD we are separating those 2 layers since reference architecture version 3. Also with onion architecture it still makes sense to separate those 2 concepts by sub-rings of the infrastructure ring.
+The top-level packages (`domain`, `application`, `infrastructure`) reflect the technical rings. The packages _inside_ the domain ring (`vision`, `perpetrator`, `prearrest`, `preapology`) are **Modules** in the DDD sense: they are named after domain concepts and are part of the Ubiquitous Language (see <<Modules>>). The infrastructure ring is split into `facade` (inbound adapters such as REST controllers and Kafka consumers) and `integration` (outbound adapters such as jOOQ repositories and the outbox publisher); this separation of technical concerns goes hand in hand with the onion rings.
+
+Because Kotlin has no package annotation target, each ring is marked by a small object annotated with `@DomainRing`, `@ApplicationRing`, or `@InfrastructureRing` (for example `@DomainRing internal object DomainRingMarker`). A marker applies to its package and all sub-packages until a closer marker appears; a ring annotation placed directly on a type takes precedence. The ArchUnit rules use exactly this resolution to decide which ring a type belongs to (see <<Enforcing Architectural Boundaries>>).
 
 == Domain-Driven Design: Strategic Patterns
 
@@ -279,6 +283,8 @@ A special integration case describes an anti-pattern in a part of the overall sy
 
 Tactical patterns are the building blocks you use inside a single Bounded Context to model your domain in code. Evans calls them the _Building Blocks of a Model-Driven Design_: Entities, Value Objects, Domain Events, Services, Modules, Aggregates, Repositories, and Factories.
 
+All annotations used in the examples below are defined by this project in `org.example.precrime.stereotype` (module `pre-crime-stereotype`); assume `import org.example.precrime.stereotype.*` unless a fully qualified name is shown.
+
 === Entities
 
 An **Entity** is an object that is defined primarily by its **identity**, not by its attributes. It represents a thread of continuity that runs through time and through a lifecycle, even though its attributes change. Two entities with the same attributes are still different objects; an entity whose attributes change is still the same object.
@@ -289,7 +295,7 @@ Evans: _"When an object is distinguished by its identity, rather than its attrib
 ----
 @Entity
 class OrderItem(
-    @Identity val id: Int,
+    @Identity val id: OrderItemId,
     val productId: ProductId,
     quantity: Int,
     val price: Money
@@ -310,7 +316,12 @@ class OrderItem(
 
     override fun hashCode(): Int = id.hashCode()
 }
+
+@JvmInline
+value class OrderItemId(val value: Int) : Identifier
 ----
+
+`@Identity` marks the identity member; its type must implement the `Identifier` marker interface, which the ArchUnit DDD rules check (see <<Enforcing Architectural Boundaries>>).
 
 Key characteristics:
 
@@ -380,7 +391,7 @@ An **Aggregate** is a cluster of associated entities and value objects treated a
 
 [source,kotlin]
 ----
-@AggregateRoot
+@Aggregate
 class Order(
     @Identity val id: OrderId = OrderId(),
     version: AggregateVersion = AggregateVersion(),
@@ -411,12 +422,12 @@ class Order(
 
     fun addItem(productId: ProductId, quantity: Int, price: Money) {
         require(status == OrderStatus.DRAFT) { "Cannot modify a confirmed order" }
-        _items.add(OrderItem(_items.size + 1, productId, quantity, price))
+        _items.add(OrderItem(OrderItemId(_items.size + 1), productId, quantity, price))
     }
 
     fun changeQuantity(lineNumber: Int, quantity: Int) {
         require(status == OrderStatus.DRAFT) { "Cannot modify a confirmed order" }
-        val item = requireNotNull(_items.find { it.lineNumber == lineNumber }) {
+        val item = requireNotNull(_items.find { it.id.value == lineNumber }) {
             "Order $id has no line $lineNumber"
         }
         item.changeQuantity(quantity)
@@ -479,6 +490,8 @@ data class OrderConfirmedEvent(
 )
 ----
 
+`@DomainEvent` has optional `namespace` and `name` parameters to identify a logical event type independently of its Kotlin class name. Events meant for consumers outside the application can additionally be marked with `@Externalized` (also in `org.example.precrime.stereotype`). The ArchUnit rules require events to be immutable and to carry identifiers or value objects rather than references to aggregates or entities.
+
 Structure of a Domain Event according to Evans:
 
 * **Immutable** — it is a record of something in the past
@@ -498,16 +511,24 @@ Why events matter (Evans):
 
 NOTE: Storing all events of an aggregate and rebuilding its state by replaying them is **Event Sourcing** (Greg Young). Event Sourcing builds on Domain Events, but it is a separate architectural pattern and not required to use Domain Events.
 
-Events are consumed by event handlers, typically in application services, which then call other aggregates:
+Events are consumed by event handlers in application services, which then call other aggregates:
 
 [source,kotlin]
 ----
-@DomainEventHandler
-fun onOrderConfirmed(event: OrderConfirmedEvent) {
-    inventoryService.reserveStock(event.orderId)
-    notificationService.notifyCustomer(event.customerId, event.orderId)
+@ApplicationService
+class OrderEventApplicationService(
+    private val inventoryService: InventoryService,
+    private val notificationService: NotificationService,
+) {
+    @DomainEventHandler
+    fun onOrderConfirmed(event: OrderConfirmedEvent) {
+        inventoryService.reserveStock(event.orderId)
+        notificationService.notifyCustomer(event.customerId, event.orderId)
+    }
 }
 ----
+
+The `@DomainEventHandler` stereotype marks the consuming method. The DDD rules require such a method to be declared on an `@ApplicationService`, to take exactly one `@DomainEvent` parameter and to return `Unit`/`void`.
 
 === Repositories
 
@@ -533,6 +554,8 @@ interface OrderRepository {
     fun findAllByCustomerId(customerId: CustomerId): List<Order>
 }
 ----
+
+In this repository, `@Repository` marks the domain-side port, so the DDD rules require the annotated type to be an interface. The jOOQ implementation in infrastructure does not carry the annotation.
 
 The methods `create` and `update` follow the _persistence-oriented_ repository style (Vaughn Vernon). Evans' original _collection-oriented_ style only has `add` and `remove` and tracks changes implicitly. The persistence-oriented style fits better with explicit SQL tools like jOOQ and with optimistic locking.
 
@@ -612,7 +635,7 @@ Give the service a name that is part of the Ubiquitous Language, and define its 
 
 [source,kotlin]
 ----
-@Service
+@DomainService
 class ShippingCostCalculator(
     private val shippingRateRepository: ShippingRateRepository
 ) {
@@ -622,6 +645,8 @@ class ShippingCostCalculator(
     }
 }
 ----
+
+`@DomainService` marks a stateless domain operation that is not a natural responsibility of an entity or value object. When the operation needs a technical capability (persistence, messaging, templating, ...), declare a port in the domain with `@InfrastructureService` and implement it in infrastructure; in this repository `PreApologyLetterService` is such a port. Both stereotypes are bound to the domain ring.
 
 When to use a Domain Service:
 
@@ -643,7 +668,7 @@ Evans distinguishes three kinds of services, which map to the rings of the Onion
 | Use case "place order": load, call domain, save, publish
 
 | Infrastructure Service
-| Infrastructure
+| Port in the domain ring, implemented in infrastructure
 | Sending an e-mail; publishing to Kafka
 |===
 
@@ -655,7 +680,7 @@ In Evans' Layered Architecture, the application layer _"defines the jobs the sof
 
 [source,kotlin]
 ----
-@org.jmolecules.ddd.annotation.Service
+@ApplicationService
 @Service
 @Transactional
 class OrderApplicationService(
@@ -686,6 +711,8 @@ class OrderApplicationService(
     }
 }
 ----
+
+`@ApplicationService` is this project's stereotype for the application ring; `@Service` here is Spring's `org.springframework.stereotype.Service` used for bean discovery. The DDD rule `stereotypedTypesShouldResideInMatchingRing` requires an application service to be declared in the application ring.
 
 Key points:
 
@@ -761,7 +788,7 @@ Evans: _"Everyone uses modules, but few treat them as a full-fledged part of the
 * Give modules **names that are part of the Ubiquitous Language** (e.g., `order`, `payment`, `shipping` — not `util`, `helpers`, or `entities`)
 * Refactor modules together with the model — if a module no longer fits, the model has probably changed
 
-In this architecture, the packages below `domain` (see <<Package Structure>>) are the Modules. Organize them by domain concept, not by pattern type: do not create packages like `domain/entities` or `domain/valueobjects`.
+In this architecture, the packages below `domain` (see <<Package Structure>>) are the Modules. Organize them by domain concept, not by pattern type: do not create packages like `domain/entities` or `domain/valueobjects`. Kotlin has no package annotation target, so there is no `@Module` annotation in `org.example.precrime.stereotype` — the package name itself is the module declaration.
 
 === Putting the Patterns Together
 
@@ -783,7 +810,7 @@ The aggregate reduces to
 
 [source,kotlin]
 ----
-@AggregateRoot
+@Aggregate
 class Order(
     @Identity val id: OrderId = OrderId(),
     var version: AggregateVersion = AggregateVersion(),
@@ -799,18 +826,21 @@ and the referenced entity is impaired:
 ----
 @Entity
 class OrderItem(
-    @Identity val lineNumber: Int,
+    @Identity val id: OrderItemId,
     var productId: ProductId,
     var quantity: Int,
     var price: Money
 )
+
+@JvmInline
+value class OrderItemId(val value: Int) : Identifier
 ----
 
 A new domain service is needed:
 
 [source,kotlin]
 ----
-@Service
+@DomainService
 class OrderService(
     private val publisher: DomainEventPublisher
 ) {
@@ -827,7 +857,7 @@ class OrderService(
 
         order.items.add(
             OrderItem(
-                order.items.size + 1,
+                OrderItemId(order.items.size + 1),
                 productId,
                 quantity,
                 price
@@ -846,7 +876,7 @@ class OrderService(
         require(quantity > 0)
 
         val item = requireNotNull(
-            order.items.find { it.lineNumber == lineNumber }
+            order.items.find { it.id.value == lineNumber }
         ) {
             "Order ${order.id} has no line $lineNumber"
         }
@@ -897,7 +927,7 @@ And the existing domain service has to be extended:
 
 [source,kotlin]
 ----
-@Service
+@DomainService
 class ShippingCostCalculator(
     private val shippingRateRepository: ShippingRateRepository,
     private val orderService: OrderService
@@ -997,7 +1027,7 @@ The domain defines how to publish events:
 ----
 // Domain layer
 interface DomainEventPublisher {
-    @org.jmolecules.event.annotation.DomainEventPublisher
+    @DomainEventPublisher
     fun publish(event: Any)
 }
 ----
@@ -1012,7 +1042,7 @@ class TransactionalDomainEventPublisher(
     private val outboxRepository: OutboxRepository
 ) : DomainEventPublisher {
 
-    @org.jmolecules.event.annotation.DomainEventPublisher
+    @DomainEventPublisher
     @Transactional(propagation = Propagation.MANDATORY)
     override fun publish(event: Any) {
         outboxRepository.create(event)
@@ -1020,65 +1050,90 @@ class TransactionalDomainEventPublisher(
 }
 ----
 
-The domain calls `publisher.publish(event)` without knowing whether the implementation writes to Kafka, a database outbox, or a log file.
+The `@DomainEventPublisher` stereotype from `org.example.precrime.stereotype` marks the publishing method on both the port and its implementation. Its optional `publishes` parameter can name the event type (`namespace.name`), and `type` can declare whether the events are `INTERNAL`, `EXTERNAL` or `UNDEFINED`. The domain calls `publisher.publish(event)` without knowing whether the implementation writes to Kafka, a database outbox, or a log file.
 
 == Enforcing Architectural Boundaries
 
-Architecture rules are only useful if they are **automatically enforced**. Tools like **ArchUnit** (with jMolecules integration) can verify that your code follows the dependency rules at build time.
+Architecture rules are only useful if they are **automatically enforced**. This repository uses **ArchUnit** together with its own stereotype annotations and a reusable set of rule factories.
+
+Three modules work together:
+
+* `pre-crime-stereotype` — the annotations and marker interfaces in `org.example.precrime.stereotype`, with no Spring dependency. `@Stereotype` is the meta-annotation that marks an annotation or interface as a DDD/architecture stereotype; the DDD annotations (`@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Identity`, `@Association`, `@Repository`, `@Factory`, `@DomainService`, `@InfrastructureService`, `@ApplicationService`, `@DomainEventHandler`, `@DomainEventPublisher`, `@Externalized`) and the ring annotations (`@DomainRing`, `@ApplicationRing`, `@InfrastructureRing`) are all defined here.
+* `pre-crime-arch-rules` — the ArchUnit rule factories `ArchitectureDddRules` and `ArchitectureOnionRules`, each unit-tested against fixture packages in the same module.
+* `pre-crime-service` — applies those factories in its `ArchitectureTest`, which is what actually runs during `./mvnw verify`.
+
+The application test is deliberately small; all rule logic lives in the reusable module:
 
 [source,kotlin]
 ----
 @AnalyzeClasses(
-    packages = ["com.example.myapp"],
-    importOptions = [ImportOption.DoNotIncludeTests::class]
+    packages = ["org.example.precrime"],
+    importOptions = [ImportOption.DoNotIncludeTests::class],
 )
 internal class ArchitectureTest {
-
-    companion object {
-        private const val DOMAIN_PACKAGE = "..domain.."
-        private const val APPLICATION_PACKAGE = "..application.."
-
-        private val DOMAIN_ALLOWED = arrayOf(
-            DOMAIN_PACKAGE, "java..", "kotlin..",
-            "org.jmolecules..", "org.jetbrains.."
-        )
-
-        private val APPLICATION_ALLOWED = arrayOf(
-            APPLICATION_PACKAGE, DOMAIN_PACKAGE,
-            "java..", "kotlin..", "org.jmolecules..", "org.jetbrains..",
-            "org.slf4j..", "org.springframework.stereotype..",
-            "org.springframework.transaction.."
-        )
-    }
+    @ArchTest
+    val ddd: ArchRule = ArchitectureDddRules.all()
 
     @ArchTest
-    val ddd: ArchRule = JMoleculesDddRules.all()
-
-    @ArchTest
-    val onion: ArchRule = JMoleculesArchitectureRules.ensureOnionSimple()
-
-    @ArchTest
-    val domainMustBeFrameworkFree: ArchRule = noClasses()
-        .that().resideInAPackage(DOMAIN_PACKAGE)
-        .should().dependOnClassesThat().resideOutsideOfPackages(*DOMAIN_ALLOWED)
-
-    @ArchTest
-    val applicationMustOnlyDependOnDomain: ArchRule = noClasses()
-        .that().resideInAPackage(APPLICATION_PACKAGE)
-        .should().dependOnClassesThat().resideOutsideOfPackages(*APPLICATION_ALLOWED)
+    val onion: ArchRule = ArchitectureOnionRules.all()
 }
 ----
 
-This test runs on every build. If someone adds a Spring import to a domain class, the build fails. The rules are:
+This test runs on every build: adding a Spring import to a domain class or declaring an aggregate in the application ring fails the build.
 
-* `JMoleculesDddRules.all()` — verifies aggregates, entities, value objects, events, and repositories are used correctly
-* `JMoleculesArchitectureRules.ensureOnionSimple()` — enforces the three-ring dependency structure
-* Custom rules — define which packages each ring is allowed to depend on
+`ArchitectureDddRules.all()` bundles the DDD checks driven by the stereotype annotations:
+
+* aggregates and entities must declare a member annotated with `@Identity`, and that member must be typed as `Identifier` (Kotlin inline value classes are recognised from their mangled accessors);
+* aggregates must not hold direct references to other aggregates — use an identifier or an explicit `@Association` instead;
+* value objects and identifiers must not refer to identifiables, and value objects, identifiers and domain events must be immutable (only `final` instance fields);
+* domain event payloads may carry identifiers and value objects, but not aggregates or entities;
+* `@DomainEventHandler` methods must be declared on an `@ApplicationService`, take exactly one `@DomainEvent` and return `Unit`/`void`;
+* `@Repository` and `@InfrastructureService` types must be interfaces (they are domain-side ports);
+* class-level stereotypes must be declared in the onion ring that matches the stereotype (see below).
+
+Not every DDD convention can be expressed with these annotation-based stereotypes: for example, "entities should be declared for use in the same aggregate" would require type parameters that the annotation-only model does not provide, so that check is intentionally not part of this rule set.
+
+`ArchitectureOnionRules.all()` bundles the onion checks:
+
+* `ensureOnion()` — infrastructure may not be accessed by any other ring, application may only be accessed by infrastructure, and domain may only be accessed by application and infrastructure;
+* `domainShouldNotDependOnFrameworks()` — the domain package may only depend on itself, Java/Kotlin, `org.example.precrime.stereotype..` and JetBrains annotations;
+* `applicationShouldOnlyDependOnDomainAndLimitedSpring()` — the application package may additionally depend on SLF4J and the Spring stereotype/transaction annotations, but not on infrastructure or other frameworks.
+
+The two package-dependency rules take the package pattern and a list of `additionallyAllowedPackages` as parameters, so a service with a different package layout (or a legitimate extra dependency) can reuse them without copying the rule bodies. The DDD and package-dependency rules use `allowEmptyShould(true)` and `ensureOnion()` uses `withOptionalLayers(true)`, so a service that leaves a ring or a stereotyped pattern unused does not fail the build.
+
+Ring membership is resolved by `JavaClass.ringName()`: a ring annotation on the type itself wins; otherwise the closest package marker wins (a marker covers its sub-packages until a closer marker appears). This is why each ring in `pre-crime-service` contains a marker object such as `@DomainRing internal object DomainRingMarker` — Kotlin cannot annotate packages directly.
+
+=== Stereotypes belong to specific rings
+
+The onion rules control which ring may _depend on_ which other ring. The DDD rule `stereotypedTypesShouldResideInMatchingRing` complements them by controlling where a stereotyped type may be _declared_:
+
+[cols="1,3"]
+|===
+| Required ring | Class-level stereotype annotations
+
+| Domain (`@DomainRing`)
+| `@Aggregate`, `@Entity`, `@ValueObject`, `@DomainEvent`, `@Externalized`, `@Repository`, `@Factory`, `@DomainService`, `@InfrastructureService`
+
+| Application (`@ApplicationRing`)
+| `@ApplicationService`
+|===
+
+For example, an aggregate root declared in the application package fails the build with:
+
+----
+Type o.e.p.a.Order is annotated with @Aggregate, @Entity but defined in the Application ring instead of the Domain ring!
+----
+
+A stereotyped type to which no ring marker applies at all also violates the rule — it belongs to _no_ ring, so it cannot be in the right one. Note that `@Repository` and `@InfrastructureService` are bound to the domain ring: they annotate the _interfaces_ defined in the domain, while the infrastructure implementations do not carry the annotations.
+
+Field- and function-level stereotypes are deliberately not ring-bound, because they legitimately occur on members of types in several rings: `@Identity` and `@Association` on domain types, `@DomainEventHandler` on application services, and `@DomainEventPublisher` on both the domain publisher interface and its infrastructure implementation.
 
 == Quick Reference
 
+All annotations and marker types below live in `org.example.precrime.stereotype` (module `pre-crime-stereotype`).
+
 |===
-| Pattern | Purpose | jMolecules Annotation
+| Pattern | Purpose | Stereotype annotation / marker
 
 | Entity
 | Object defined by its identity and lifecycle, not by its attributes
@@ -1090,15 +1145,23 @@ This test runs on every build. If someone adds a Spring import to a domain class
 
 | Aggregate Root
 | Entity with global identity at the root of an aggregate; consistency boundary and the only entry point for state changes
-| `@AggregateRoot`
+| `@Aggregate` (itself meta-annotated with `@Entity`)
 
 | Identity
 | Identifier of an entity — global for aggregate roots, local for entities inside an aggregate
-| `@Identity`
+| `@Identity` on the member; `Identifier` on the identifier type
+
+| Association
+| Explicit reference from one aggregate to another aggregate
+| `@Association`
 
 | Domain Event *
 | Something happened that domain experts care about; immutable record with timestamp and involved entities
-| `@DomainEvent`
+| `@DomainEvent` (optional `namespace` and `name`); `@Externalized` when published outside the application
+
+| Domain Event Handler
+| Method that consumes a domain event
+| `@DomainEventHandler` on a method of an `@ApplicationService`
 
 | Repository Interface
 | Collection-like access to aggregate roots; defined in the domain, implemented in infrastructure
@@ -1106,26 +1169,34 @@ This test runs on every build. If someone adds a Spring import to a domain class
 
 | Domain Service
 | Stateless domain operation that is not a natural responsibility of an entity or value object
-| `@Service` (jMolecules)
+| `@DomainService`
 
 | Application Service
 | Use case orchestration; coordinates aggregates, repositories, and services
-| `@Service` + `@Transactional`
+| `@ApplicationService` (plus Spring's `@Service` and `@Transactional`)
+
+| Infrastructure Service
+| Technical port defined in the domain and implemented in infrastructure
+| `@InfrastructureService`
 
 | Factory
 | Creates complex aggregates or value objects as a whole, enforcing invariants
 | `@Factory`
 
-| Module
-| Cohesive group of domain concepts, named in the Ubiquitous Language
-| `@Module` (package level)
-
 | Domain Event Publisher (technical, not an Evans pattern)
 | Publishes domain events; interface in domain, implementation in infrastructure
-| `@DomainEventPublisher`
+| `@DomainEventPublisher` on the publishing method
+
+| Meta-annotation
+| Marks an annotation or interface as a stereotype so the ArchUnit rules can detect it
+| `@Stereotype`
+
+| Ring markers
+| Declare the onion ring of a package (through a marker type) or of a single class
+| `@DomainRing`, `@ApplicationRing`, `@InfrastructureRing`
 |===
 
-Patterns marked with * were added by Evans in the _DDD Reference_ (2015) and are not part of the original book.
+Patterns marked with * were added by Evans in the _DDD Reference_ (2015) and are not part of the original book. Modules have no annotation: Kotlin cannot annotate packages, so a module is simply a domain-oriented package below `domain`.
 
 == Further Reading
 
@@ -1134,6 +1205,6 @@ Patterns marked with * were added by Evans in the _DDD Reference_ (2015) and are
 * Michele Lanza, Radu Marinescu, _Object-Oriented Metrics in Practice_ (Springer, 2006)
 * Vaughn Vernon, _Implementing Domain-Driven Design_ (2013)
 * Jeffrey Palermo, https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/[The Onion Architecture] (2008)
-* https://www.jmolecules.org/[jMolecules] — DDD and architecture annotations for the JVM
+* `pre-crime-stereotype` and `pre-crime-arch-rules` in this repository — the stereotype definitions and the reusable ArchUnit rules shown above
 * https://www.archunit.org/[ArchUnit] — Architecture testing for Java and Kotlin
 

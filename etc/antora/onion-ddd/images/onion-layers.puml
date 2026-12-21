@@ -1,0 +1,38 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "Infrastructure Ring" as Infrastructure {
+    [REST Controllers] as REST
+    [Message Queue Consumers] as MQ
+    [Database Implementations] as DB
+    [External API Clients] as External
+}
+
+package "Application Ring" as Application {
+    [Application Services] as AppSvc
+    [Event Handlers] as EventHandlers
+}
+
+package "Domain Ring (center)" as Domain {
+    [Aggregate Roots] as Agg
+    [Entities] as Ent
+    [Value Objects] as VO
+    [Domain Events] as Events
+    [Repository Interfaces] as Repos
+    [Domain Services] as DomSvc
+    [Factories] as Factories
+}
+
+REST --> AppSvc
+MQ --> AppSvc
+AppSvc --> Agg
+AppSvc --> Repos
+AppSvc --> DomSvc
+Agg --> Ent
+Agg --> VO
+Agg --> Events
+DomSvc --> Agg
+DB ..> Repos : implements
+External ..> Repos : implements
+@enduml

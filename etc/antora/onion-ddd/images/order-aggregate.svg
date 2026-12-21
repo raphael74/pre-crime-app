@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" contentStyleType="text/css" height="571px" preserveAspectRatio="none"
+     style="width:1391px;height:571px;background:#FFFFFF;" version="1.1" viewBox="0 0 1391 571" width="1391px"
+     zoomAndPan="magnify">
+    <defs/>
+    <g><!--cluster Aggregate-->
+        <g id="cluster_Aggregate">
+            <rect fill="none" height="335" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:1;" width="632.5"
+                  x="385" y="7"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing"
+                  textLength="133.0342" x="634.7329" y="21.9951">Order Aggregate
+            </text>
+        </g><!--entity Root-->
+        <g id="elem_Root">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="188.834" x="409" y="192"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="168.834"
+                  x="419" y="214.9951">@AggregateRoot: Order
+            </text>
+        </g><!--entity Identity-->
+        <g id="elem_Identity">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="149.8691" x="428.5" y="121"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="129.8691"
+                  x="438.5" y="143.9951">@Identity: OrderId
+            </text>
+        </g><!--entity Entity-->
+        <g id="elem_Entity">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="155.9395" x="425.5" y="50"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="135.9395"
+                  x="435.5" y="72.9951">@Entity: OrderItem
+            </text>
+        </g><!--entity VO1-->
+        <g id="elem_VO1">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="174.7109" x="779" y="192"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="154.7109"
+                  x="789" y="214.9951">@ValueObject: Money
+            </text>
+        </g><!--entity VO2-->
+        <g id="elem_VO2">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="254.1514" x="739.5" y="121"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="234.1514"
+                  x="749.5" y="143.9951">@ValueObject: AggregateVersion
+            </text>
+        </g><!--entity Behavior-->
+        <g id="elem_Behavior">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="84.2715" x="461.5" y="263"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="64.2715"
+                  x="471.5" y="285.9951">confirm()
+            </text>
+        </g><!--entity Event-->
+        <g id="elem_Event">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="290.6621" x="721" y="366"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="270.6621"
+                  x="731" y="388.9951">@DomainEvent: OrderConfirmedEvent
+            </text>
+        </g><!--entity Repo-->
+        <g id="elem_Repo">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="233.3428" x="7" y="270"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="213.3428"
+                  x="17" y="292.9951">@Repository: OrderRepository
+            </text>
+        </g><!--entity Factory-->
+        <g id="elem_Factory">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="188.0479" x="29.5" y="362"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="168.0479"
+                  x="39.5" y="384.9951">@Factory: OrderFactory
+            </text>
+        </g><!--entity Publisher-->
+        <g id="elem_Publisher">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="178.9492" x="777" y="437"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="158.9492"
+                  x="787" y="459.9951">DomainEventPublisher
+            </text>
+        </g><!--entity AppSvc-->
+        <g id="elem_AppSvc">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="224.873" x="1161" y="478"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="204.873"
+                  x="1171" y="500.9951">@Service: ApplicationService
+            </text>
+        </g><!--link Behavior to Event-->
+        <g id="link_Behavior_Event">
+            <path d="M545.6,290.08 C561.96,293.85 580.93,298.41 598,303 C671.69,322.8 750.062,347.022 803.972,364.162 "
+                  fill="none" id="Behavior-to-Event" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="809.69,365.98,802.325,359.4411,804.925,364.465,799.9011,367.065,809.69,365.98"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="61.75"
+                  x="629" y="310.0669">publishes
+            </text>
+        </g><!--link Aggregate to Repo-->
+        <g id="link_Aggregate_Repo">
+            <path d="M384.7898,321.4213 C384.0072,321.3343 383.2228,321.2471 382.4366,321.1596 C380.8644,320.9846 379.2853,320.8085 377.7,320.6314 C374.5293,320.2773 371.3336,319.9191 368.1173,319.5572 C361.6848,318.8336 355.1703,318.0953 348.6098,317.3456 C322.3681,314.3469 295.3925,311.165 270,308 C260.26,306.78 256.109,306.2603 245.969,304.9303 "
+                  fill="none" id="Aggregate-to-Repo" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="240.02,304.15,248.4234,309.2865,244.9775,304.8002,249.4638,301.3544,240.02,304.15"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="80.1772"
+                  x="275.5" y="304.0669">persisted by
+            </text>
+        </g><!--link Repo to Aggregate-->
+        <g id="link_Repo_Aggregate">
+            <path d="M240.06,287.13 C250.18,287.08 260.27,287.03 270,287 C310.44,286.86 328.71,262.64 361,287 C371.33,294.79 359.24,306.49 369,315 C371.7794,317.4225 374.7221,319.6188 377.7975,321.6076 C379.3352,322.6021 380.906,323.5446 382.5063,324.4376 C383.3064,324.8841 378.7867,322.5574 379.601,322.9794 "
+                  fill="none" id="Repo-to-Aggregate" style="stroke:#181818;stroke-width:1;stroke-dasharray:7.0,7.0;"/>
+            <polygon fill="#181818"
+                     points="384.9281,325.7402,378.778,318.0476,380.4889,323.4395,375.097,325.1505,384.9281,325.7402"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="89.6099"
+                  x="271" y="273.0669">interface only
+            </text>
+        </g><!--link Aggregate to Factory-->
+        <g id="link_Aggregate_Factory">
+            <path d="M493.7048,342.0078 C493.6023,342.0981 493.499,342.1891 493.3948,342.2808 C492.9783,342.6472 492.5486,343.0239 492.1061,343.4102 C491.2212,344.1829 490.2849,344.9946 489.2992,345.8417 C481.4141,352.6191 470.3719,361.6719 457.2063,371.2863 C430.875,390.515 396.05,411.99 361,422 C293.43,441.29 217.927,419.203 170.397,400.343 "
+                  fill="none" id="Aggregate-to-Factory" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="164.82,398.13,171.7102,405.1674,169.4675,399.9741,174.6608,397.7314,164.82,398.13"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="69.8813"
+                  x="281" y="418.0669">created by
+            </text>
+        </g><!--link Factory to Aggregate-->
+        <g id="link_Factory_Aggregate">
+            <path d="M217.94,368.63 C273.035,361.925 342.83,353.43 399.5075,346.5312 C406.5922,345.6689 413.4719,344.8315 420.0923,344.0257 C423.4026,343.6227 426.648,343.2277 429.8217,342.8414 C431.4086,342.6482 432.9776,342.4572 434.5279,342.2685 C434.9154,342.2214 429.3458,342.8993 429.731,342.8524 "
+                  fill="none" id="Factory-to-Aggregate"
+                  style="stroke:#181818;stroke-width:1;stroke-dasharray:7.0,7.0;"/>
+            <polygon fill="#181818"
+                     points="435.687,342.1274,426.2696,339.2442,430.7236,342.7316,427.2363,347.1856,435.687,342.1274"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="48.3247"
+                  x="291.5" y="348.0669">creates
+            </text>
+        </g><!--link Aggregate to Publisher-->
+        <g id="link_Aggregate_Publisher">
+            <path d="M522.2181,342.0257 C522.4018,342.1078 522.5868,342.1904 522.773,342.2736 C523.1455,342.44 523.523,342.6085 523.9055,342.7791 C524.6705,343.1203 525.4554,343.47 526.2597,343.8277 C539.1281,349.5509 556.9613,357.3481 577.7175,366.0588 C619.23,383.48 672.435,404.555 721,420 C740.68,426.26 756.3429,430.5899 776.5929,435.5599 "
+                  fill="none" id="Aggregate-to-Publisher" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="782.42,436.99,774.6328,430.9601,777.5641,435.7982,772.726,438.7295,782.42,436.99"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="29.7832"
+                  x="645" y="383.0669">uses
+            </text>
+        </g><!--link Event to AppSvc-->
+        <g id="link_Event_AppSvc">
+            <path d="M958.33,402.08 C982.84,407.4 1009.28,413.54 1033.5,420 C1098.71,437.39 1166.8899,459.6569 1215.0199,476.0369 "
+                  fill="none" id="Event-to-AppSvc" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="1220.7,477.97,1213.4686,471.2837,1215.9666,476.3591,1210.8912,478.8571,1220.7,477.97"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="87.3438"
+                  x="1043" y="419.0669">consumed by
+            </text>
+        </g><!--link AppSvc to Aggregate-->
+        <g id="link_AppSvc_Aggregate">
+            <path d="M1196.72,514.05 C1087.9,536.38 882.7,564.92 721,508 C663.69,487.825 610.3475,445.3575 570.95,407.4288 C551.2513,388.4644 535.0388,370.6347 523.5597,357.2936 C520.6899,353.9583 518.116,350.9036 515.8574,348.1818 C514.7281,346.8209 513.6776,345.5432 512.7084,344.3554 C512.2238,343.7614 511.7595,343.1899 511.3159,342.6417 C511.205,342.5046 514.8652,347.0368 514.7569,346.9027 "
+                  fill="none" id="AppSvc-to-Aggregate" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="510.987,342.2349,513.53,351.7498,514.1286,346.1247,519.7537,346.7233,510.987,342.2349"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="81.7324"
+                  x="826" y="504.0669">orchestrates
+            </text>
+        </g><!--SRC=[VP9DRy8m38Rl-HKMf-t0fEtOmxGl9d6Oc43Y7b9JihL9vAILgcd_VVcYj836fR7zlCvhanht3fm6ajN1GIa9XPDQCVijbU746n2wCLgXSXlNrmW1uAggaR7X2BCLbKZmN5M45NSu0svF4VmmyB-X4SoUXjfQQrT0b4THY2_ePUc_qlKPN9OHFMOlyCK4TjX4V74TtlAwnTNkoyzIm8VFzf7Uhkx_HuS9jaZMRooh7ivLGgkzfERcDW8lUE2TrCH-6HktVjCDbshH-IZxVaqwB6CoJH1E4zaQZRRIQJfEUqgaRVfm8dZdOaJdAABvFAP7fZxRNItj8Vz9GpJflK7gf42_6cDgANXuHpcNteCncqumTjm1pEUFQIOemEIMbfsUJQY72K8vBDawB67Ndn7Pk8S48R-A37uzr5f_Hxerb9Af8DRAjarMfsIi3uqAq2IyGKS-iemTxxsxcrB9XMNH-NbHAeUqvm91gxh_0m00]-->
+    </g>
+</svg>

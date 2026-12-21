@@ -1,0 +1,1139 @@
+= Developer Manual for Onion/DDD Architecture
+
+== Introduction
+
+Our Software Reference Architecture gives 3 different options for general architectural patterns to design a business service.
+In this Developer manual we will dive deeper into the implementation details of the Onion/DDD architectural pattern.
+
+The following diagram shows the overview of the onion/ddd architecture:
+
+image::onion-architecture.png[Onion/DDD architecture]
+
+In this developer reference we explain the core concepts of **Onion Architecture** and **Domain-Driven Design (DDD)**, with code examples illustrating how these patterns work in practice.
+
+== Why These Concepts Matter
+
+Most software projects fail not because of bad code, but because of a growing gap between what the business needs and what the code actually does. As a codebase grows, business logic gets scattered across controllers, database queries, and utility classes. Nobody can answer the question: _"Where does the rule about X live?"_
+
+[quote]
+The heart of software is its ability to solve domain-related problems for its user. — Eric Evans, _Domain-Driven Design_
+
+Onion Architecture and DDD address this by putting the **domain** — the problem your software solves — at the center of the design. Everything else (databases, frameworks, APIs) exists only to support it.
+
+== Onion Architecture
+
+Onion Architecture organizes code into **concentric rings**. The rule is simple: **inner rings define contracts, outer rings provide implementations**. Dependencies always point **inward** — never outward.
+
+image::onion-layers.svg[Onion Layers]
+
+=== The Dependency Rule
+
+The most important rule in Onion Architecture:
+
+[quote]
+Source code dependencies can only point inward. Nothing in an inner ring can know anything about something in an outer ring.
+
+This means:
+
+* The **Domain Ring** depends on nothing — no frameworks, no databases, no HTTP
+* The **Application Ring** depends on the Domain
+* The **Infrastructure Ring** depends on both Application and Domain
+
+If you see a domain class importing from a framework package, the architecture has been violated.
+
+=== The Three Rings
+image::the-three-rings.jpeg[The three rings]
+
+==== Domain Ring (innermost)
+
+This is where the **business logic** lives. It has **no dependencies** on any external framework.
+
+Allowed dependencies:
+
+* Language standard library
+* DDD annotation libraries (these are compile-only markers)
+* Other domain classes
+
+Contains:
+
+* Aggregates and Aggregate Roots
+* Entities
+* Value Objects
+* Domain Events
+* Repository interfaces
+* Domain Services
+* Factories
+
+These building blocks are organized into domain-oriented Modules (see <<Modules>>).
+
+==== Application Ring (middle)
+
+This layer **orchestrates** the domain objects to fulfill use cases. It does not contain business logic itself.
+
+Allowed dependencies:
+
+* Domain ring
+* Logging (e.g., SLF4J)
+* Transaction management annotations
+
+Contains:
+
+* Application Services
+* Event Handlers
+
+==== Infrastructure Ring (outermost)
+
+This ring contains **all technical details** — databases, message brokers, HTTP, security, external APIs.
+
+Contains:
+
+* REST controllers
+* Message queue consumers and producers
+* Database repository implementations
+* Outbox processors
+* Security configuration
+* External API adapters
+
+This ring **implements** the interfaces defined in the domain ring. The domain never knows about these implementations.
+
+=== Why Onion Architecture?
+
+|===
+| Benefit | Explanation
+
+| Testability
+| Business logic is pure — test it without frameworks, databases, or network calls.
+
+| Flexibility
+| Swap databases, message brokers, or API protocols without touching the domain.
+
+| Clarity
+| When you look at the domain package, you see the business — not SQL or HTTP.
+
+| Maintainability
+| Changes to infrastructure (e.g., switching from REST to gRPC) don't ripple into business logic.
+|===
+
+=== Package Structure
+
+A typical Onion Architecture project mirrors the rings in its package layout:
+
+[source]
+----
+com.example.myapp/
+├── domain/                  # Innermost ring
+│   ├── order/
+│   │   ├── Order.kt             # @AggregateRoot
+│   │   ├── OrderItem.kt         # @Entity (inside the Order aggregate)
+│   │   ├── OrderRepository.kt   # @Repository interface
+│   │   ├── OrderId.kt           # Identity value object
+│   │   ├── OrderPlacedEvent.kt  # @DomainEvent
+│   │   └── Money.kt             # @ValueObject
+│   ├── payment/
+│   │   ├── Payment.kt
+│   │   └── PaymentRepository.kt
+│   └── shared/
+│       └── DomainEventPublisher.kt  # Interface
+├── application/             # Middle ring
+│   ├── OrderService.kt
+│   └── PaymentService.kt
+└── infrastructure/          # Outermost ring
+    ├── facade/
+    │   ├── rest/
+    │   │   └── OrderController.kt
+    │   └── messaging/
+    │       └── KafkaEventConsumer.kt
+    └── integration/
+        ├── persistence/
+        │   └── JooqOrderRepository.kt
+        └── messaging/
+            └── KafkaEventPublisher.kt
+----
+
+The top-level packages (`domain`, `application`, `infrastructure`) reflect the technical rings. The packages _inside_ the domain ring (`order`, `payment`) are **Modules** in the DDD sense: they are named after domain concepts and are part of the Ubiquitous Language (see <<Modules>>). The infrastructure layer is further spit into 2 sub packages facade and integration. In ISC-EJPD we are separating those 2 layers since reference architecture version 3. Also with onion architecture it still makes sense to separate those 2 concepts by sub-rings of the infrastructure ring.
+
+== Domain-Driven Design: Strategic Patterns
+
+Before diving into code-level patterns, DDD starts with **strategic design** — how you decompose a large system into manageable parts and where you invest your modeling effort.
+
+Eric Evans summarizes Domain-Driven Design in three points (_DDD Reference_, 2015):
+
+. Focus on the **core domain**.
+. Explore models in a creative collaboration of domain practitioners and software practitioners.
+. Speak a **ubiquitous language** within an explicitly **bounded context**.
+
+=== Core Domain and Distillation
+
+Not all parts of a system are equally important. The **Core Domain** is the part of the model that distinguishes the business and delivers its specific value. Evans recommends to _distill_ the model: identify the core domain, make it small and visible, and assign the best developers to it.
+
+* **Core Domain** — the distinctive, most valuable part of the model; invest the most modeling effort here.
+* **Generic Subdomains** — necessary but not distinctive (e.g., time zones, accounting basics); consider off-the-shelf solutions or simple implementations.
+* **Domain Vision Statement / Highlighted Core** — short documents or markers that make the core domain explicit for the whole team.
+
+The tactical patterns described below pay off most inside the core domain. Generic subdomains often do not justify a rich domain model.
+
+=== Bounded Contexts
+
+A **Bounded Context** is a description of a boundary (typically a subsystem, or the work of a particular team) within which a particular model is defined and applicable. The same word can mean different things in different contexts.
+
+For example, a `Customer` in the _Sales_ context has a name and credit limit. A `Customer` in the _Support_ context has a ticket history and satisfaction score. These are different models that happen to share a name — they belong to different Bounded Contexts.
+
+Each Bounded Context has its own:
+
+* Domain model (aggregates, entities, value objects)
+* Ubiquitous Language (the vocabulary used by developers and domain experts)
+* Database schema (potentially)
+* Team (ideally)
+
+Within a Bounded Context, Evans recommends **Continuous Integration** — frequently merging code and continuously aligning the model and the language — so that the model does not fragment. Outside the boundary, the model is not required to be consistent.
+
+=== Ubiquitous Language
+
+The **Ubiquitous Language** is a language structured around the domain model and used by all team members — developers and domain experts — within a Bounded Context. It is used in conversations, diagrams, documentation, and code alike. Every term should have a single, unambiguous meaning within the Bounded Context.
+
+The Ubiquitous Language is more than a glossary: it includes the relationships and rules of the model. Use the model as the backbone of the language, and treat a change in the language as a change in the model — and vice versa.
+
+For example, in a _Pre-Crime_ domain:
+
+|===
+| Term | Ubiquitous Language Definition
+
+| Vision
+| A precognitive glimpse of a future crime, including the perpetrator and crime type.
+
+| Pre-Arrest
+| The act of detaining a person before they commit a foreseen crime.
+
+| Compensation
+| A financial calculation determining the payout owed to the family of a pre-arrested person.
+|===
+
+When the business says "vision" and the code says `CrimeForecast`, the language has diverged. Use the same word everywhere.
+
+=== Context Maps
+
+A **Context Map** identifies each model in play on the project, names its Bounded Context, and describes the points of contact between them — including translations, shared parts, and levels of influence. It maps the existing terrain as it is, not as it should be.
+
+Relationships between contexts are characterized in terms of team influence. There are three types of relationship:
+
+Each type is described by relationship patterns (patterns marked with * were added in the _DDD Reference_, 2015):
+
+==== **Upstream/Downstream**
+The actions of the upstream team affect the project success of the downstream team, but the actions of the downstream team do not significantly affect the upstream team. This dependency is about influence, not about data flow only.
+
+|===
+| Pattern | Description
+
+| Customer/Supplier Development
+| Upstream/downstream relationship in which downstream priorities factor into upstream planning.
+
+| Conformist
+| The downstream team slavishly adheres to the upstream model to avoid translation.
+
+| Anticorruption Layer
+| The downstream team builds an isolating layer that translates the upstream model into its own model.
+
+| Open-host Service
+| The upstream team offers a protocol (a set of services) that gives access to its subsystem for all consumers.
+
+| Published Language
+| A well-documented shared language (e.g., a standardized exchange format) used for translation between contexts.
+|===
+
+==== **Mutually dependent**
+Both contexts must be delivered for either to be considered a success./
+
+|===
+| Pattern | Description
+
+| Partnership *
+| Two teams whose contexts succeed or fail together coordinate planning and integration.
+
+| Shared Kernel
+| Two teams explicitly share a small subset of the model (including code and possibly database design); it must not be changed without consultation.
+|===
+
+==== **Free**
+Development in other contexts has little effect on delivery.
+
+|===
+| Pattern | Description
+
+| Separate Ways
+| No integration at all; the contexts solve their problems independently.
+|===
+
+==== **Legacy**
+
+A special integration case describes an anti-pattern in a part of the overall system and (in Evans' remarks) how it should be handled:
+
+|===
+| Pattern | Description
+
+| Big Ball of Mud *
+| A part of the system with mixed models and inconsistent boundaries; draw a boundary around it and do not let it spread.
+|===
+
+
+== Domain-Driven Design: Tactical Patterns
+
+Tactical patterns are the building blocks you use inside a single Bounded Context to model your domain in code. Evans calls them the _Building Blocks of a Model-Driven Design_: Entities, Value Objects, Domain Events, Services, Modules, Aggregates, Repositories, and Factories.
+
+=== Entities
+
+An **Entity** is an object that is defined primarily by its **identity**, not by its attributes. It represents a thread of continuity that runs through time and through a lifecycle, even though its attributes change. Two entities with the same attributes are still different objects; an entity whose attributes change is still the same object.
+
+Evans: _"When an object is distinguished by its identity, rather than its attributes, make this primary to its definition in the model."_ The model must define what it means to be the same thing. (Evans also calls entities _Reference Objects_.)
+
+[source,kotlin]
+----
+@Entity
+class OrderItem(
+    @Identity val id: Int,
+    val productId: ProductId,
+    quantity: Int,
+    val price: Money
+) {
+    var quantity: Int = quantity
+        private set
+
+    internal fun changeQuantity(newQuantity: Int) {
+        require(newQuantity > 0) { "Quantity must be positive" }
+        quantity = newQuantity
+    }
+
+    fun subtotal(): Money = price.multiply(quantity)
+
+    override fun equals(other: Any?): Boolean =
+        this === other ||
+        (other is OrderItem && other.id == id)
+
+    override fun hashCode(): Int = id.hashCode()
+}
+----
+
+Key characteristics:
+
+* **Identity** — equality is based on the identifier, not on attribute values
+* **Lifecycle** — attributes may change over time; the identity stays the same
+* **Focused** — keep the class definition simple and focused on identity and lifecycle; move descriptive attributes into Value Objects
+
+The identity can come from the outside (e.g., AHV) or be generated by the system (e.g., a UUID), but it must match the identity distinctions in the domain.
+
+An **Aggregate Root** is a special entity with **global identity**. Entities inside an aggregate, like `OrderItem` above, only need **local identity** — unique within their aggregate (see <<Aggregates and Aggregate Roots>>).
+
+=== Value Objects
+
+A **Value Object** is an immutable object defined entirely by its attributes. Two value objects are equal if all their attributes are equal. They have **no identity**.
+
+Evans: _"When you care only about the attributes and logic of an element of the model, classify it as a value object. Make it express the meaning of the attributes it conveys and give it related functionality."_
+
+[source,kotlin]
+----
+@ValueObject
+data class Money(
+    val amount: BigDecimal,
+    val currency: String
+) {
+    fun add(other: Money): Money {
+        require(currency == other.currency) { "Cannot add different currencies" }
+        return Money(amount + other.amount, currency)
+    }
+
+    fun multiply(factor: Int): Money = Money(amount * factor.toBigDecimal(), currency)
+
+    fun isNegative(): Boolean = amount < BigDecimal.ZERO
+}
+----
+
+Key characteristics:
+
+* **Immutable** — all properties are `val`
+* **No identity** — no `id` field; equality is based on attribute values
+* **Behavior** — methods that operate on the object's own data
+* **Side-effect-free functions** — operations return new instances instead of changing state (e.g., `add` returns a new `Money`)
+* **Self-validating** — invariant checks in `init` blocks or companion factories (a common practice popularized by Vaughn Vernon)
+
+Another example using a Kotlin inline class for lightweight wrappers:
+
+[source,kotlin]
+----
+@ValueObject
+@JvmInline
+value class AggregateVersion(val value: Long = 0) {
+    fun increment(): AggregateVersion = AggregateVersion(value + 1)
+}
+----
+
+|===
+| Do use Value Objects for | Don't use for
+
+| Money, dates, measurements, coordinates, ranges
+| Things that need an identity and a lifecycle (e.g., a specific order) — these are Entities
+|===
+
+Whether a concept is a Value Object or an Entity depends on the Bounded Context. Evans' example: an address is a Value Object for a mail-order company, but an Entity for a postal service that organizes delivery routes.
+
+=== Aggregates and Aggregate Roots
+
+An **Aggregate** is a cluster of associated entities and value objects treated as a single unit for the purpose of data changes. Each aggregate has a **root** and a **boundary**. The **Aggregate Root** is a single entity — the only member of the aggregate that outside objects may hold references to, and the one responsible for enforcing the aggregate's invariants (business rules).
+
+[source,kotlin]
+----
+@AggregateRoot
+class Order(
+    @Identity val id: OrderId = OrderId(),
+    version: AggregateVersion = AggregateVersion(),
+    val customerId: CustomerId,
+    items: List<OrderItem> = emptyList(),
+    status: OrderStatus = OrderStatus.DRAFT
+) {
+    var version: AggregateVersion = version
+        internal set
+
+    private val _items: MutableList<OrderItem> = items.toMutableList()
+    val items: List<OrderItem>
+        get() = _items.toList()
+
+    var status: OrderStatus = status
+        private set
+
+    private var _publisher: DomainEventPublisher? = null
+
+    fun injectPublisher(publisher: DomainEventPublisher) {
+        this._publisher = publisher
+    }
+
+    private val publisher: DomainEventPublisher
+        get() = requireNotNull(_publisher) {
+            "DomainEventPublisher has not been injected into Order $id"
+        }
+
+    fun addItem(productId: ProductId, quantity: Int, price: Money) {
+        require(status == OrderStatus.DRAFT) { "Cannot modify a confirmed order" }
+        _items.add(OrderItem(_items.size + 1, productId, quantity, price))
+    }
+
+    fun changeQuantity(lineNumber: Int, quantity: Int) {
+        require(status == OrderStatus.DRAFT) { "Cannot modify a confirmed order" }
+        val item = requireNotNull(_items.find { it.lineNumber == lineNumber }) {
+            "Order $id has no line $lineNumber"
+        }
+        item.changeQuantity(quantity)
+    }
+
+    fun confirm() {
+        require(status == OrderStatus.DRAFT) { "Order $id is already confirmed" }
+        require(_items.isNotEmpty()) { "Cannot confirm an empty order" }
+        status = OrderStatus.CONFIRMED
+        publisher.publish(OrderConfirmedEvent(id, customerId, totalAmount()))
+    }
+
+    fun totalAmount(): Money {
+        return _items.fold(Money(BigDecimal.ZERO, "USD")) { acc, item -> acc.add(item.subtotal()) }
+    }
+}
+----
+
+The internal state (`items`, `status`) can only be changed through methods of the root. Outside code only gets a read-only copy of the items. The `version` setter is `internal`, so only the persistence code in the same module can update it.
+
+The identifier uses a dedicated value class:
+
+[source,kotlin]
+----
+@JvmInline
+value class OrderId(val value: UUID = UUID.randomUUID()) : Identifier
+----
+
+==== Aggregate Rules
+
+The rules as described by Evans:
+
+1. The root entity has **global identity** and is ultimately responsible for checking invariants.
+2. Entities inside the boundary have **local identity**, unique only within the aggregate.
+3. Nothing outside the aggregate boundary can hold a reference to anything inside, except to the root. The root may hand out references to internal objects for use within a single operation only.
+4. Only aggregate roots can be obtained directly with database queries (via a <<Repositories,Repository>>). All other objects must be found by traversal of associations.
+5. Objects within the aggregate can hold references to other aggregate roots — preferably by their identity (e.g., `customerId`).
+6. A delete operation must remove everything within the aggregate boundary at once.
+7. When a change to any object within the aggregate is committed, all invariants of the whole aggregate must be satisfied.
+
+Evans also uses the aggregate boundaries to govern transactions and distribution: _"Within an aggregate boundary, apply consistency rules synchronously. Across boundaries, handle updates asynchronously."_ Vaughn Vernon (_Implementing Domain-Driven Design_) derived the widely used practical rule: **modify only one aggregate per transaction** and use Domain Events to update other aggregates eventually.
+
+=== Domain Events
+
+Domain Events are not part of Evans' original book (2003). He added them later as a full building block in the _DDD Reference_ (2015), summarized as: _"Something happened that domain experts care about."_
+
+A **Domain Event** models information about activity in the domain as a discrete event and represents it as a domain object. It is a full-fledged part of the domain model — a representation of something that happened in the domain. Make explicit the events that **domain experts** want to track or be notified of, or which are associated with state changes in other model objects; ignore irrelevant domain activity.
+
+Domain Events are distinct from **system events** that reflect activity within the software itself (e.g., "message received", "cache invalidated"). A system event is often associated with a domain event — as a reaction to it, or as a way of carrying its information into or out of the system — but it is not part of the domain model.
+
+[source,kotlin]
+----
+@DomainEvent
+data class OrderConfirmedEvent(
+    val orderId: OrderId,
+    val customerId: CustomerId,
+    val totalAmount: Money,
+    val occurredOn: Instant = Instant.now(),
+    val eventId: UUID = UUID.randomUUID()
+)
+----
+
+Structure of a Domain Event according to Evans:
+
+* **Immutable** — it is a record of something in the past
+* **Description of the event** — what happened, expressed in the Ubiquitous Language
+* **Timestamp** of when the event occurred (`occurredOn`)
+* **Identity of the entities involved** (`orderId`, `customerId`)
+* Optionally a separate timestamp of when the event was entered into the system, and the identity of the person who entered it
+* Optionally an **event identity** — so that two instances of the same event arriving at a node can be recognized as the same (deduplication)
+
+Naming events in the **past tense** (`OrderConfirmed…`) is a widely used convention in the DDD community; it expresses that the event is a fact that has already happened.
+
+Why events matter (Evans):
+
+* They make the **causes of state changes explicit** — an entity tracks its state, but not _why_ it changed. Audit trails and change histories record previous states, but ignore the meaning of those changes.
+* They support **consistency across aggregates and in distributed systems** — aggregates are kept internally consistent, while other aggregates and contexts are updated asynchronously based on the events. The state of an entity can be inferred from the events known to a particular node.
+* They enable **loose coupling** — aggregates and bounded contexts react to events instead of calling each other directly.
+
+NOTE: Storing all events of an aggregate and rebuilding its state by replaying them is **Event Sourcing** (Greg Young). Event Sourcing builds on Domain Events, but it is a separate architectural pattern and not required to use Domain Events.
+
+Events are consumed by event handlers, typically in application services, which then call other aggregates:
+
+[source,kotlin]
+----
+@DomainEventHandler
+fun onOrderConfirmed(event: OrderConfirmedEvent) {
+    inventoryService.reserveStock(event.orderId)
+    notificationService.notifyCustomer(event.customerId, event.orderId)
+}
+----
+
+=== Repositories
+
+A **Repository** provides access to aggregates expressed in the Ubiquitous Language while hiding the storage technology.
+
+Evans: _"For each type of aggregate that needs global access, create a service that can provide the illusion of an in-memory collection of all objects of that aggregate's root type."_ This means:
+
+* Repositories exist **only for aggregate roots** — never for entities or value objects inside an aggregate — and only for those that actually need direct access
+* They provide methods to **add and remove** aggregates, encapsulating the actual insertion or deletion in the data store
+* They provide queries with **criteria meaningful to domain experts** (e.g., `findAllByCustomerId`, not `findByStatusAndFlagX`)
+* They return **fully instantiated aggregates**, never partial objects or individual fields
+
+In Onion Architecture, repository **interfaces live in the domain layer**.
+
+[source,kotlin]
+----
+@Repository
+interface OrderRepository {
+    fun findById(id: OrderId): Order?
+    fun create(order: Order)
+    fun update(order: Order)
+    fun remove(order: Order)
+    fun findAllByCustomerId(customerId: CustomerId): List<Order>
+}
+----
+
+The methods `create` and `update` follow the _persistence-oriented_ repository style (Vaughn Vernon). Evans' original _collection-oriented_ style only has `add` and `remove` and tracks changes implicitly. The persistence-oriented style fits better with explicit SQL tools like jOOQ and with optimistic locking.
+
+The implementation lives in the infrastructure layer:
+
+[source,kotlin]
+----
+@Component
+class JooqOrderRepository(
+    private val dsl: DSLContext
+) : OrderRepository {
+
+    override fun findById(id: OrderId): Order? {
+        return dsl.selectFrom(ORDER)
+            .where(ORDER.ID.eq(id.value))
+            .fetchOne()
+            ?.toOrder()
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun create(order: Order) {
+        dsl.insertInto(ORDER)
+            .set(ORDER.ID, order.id.value)
+            .set(ORDER.CUSTOMER_ID, order.customerId.value)
+            .set(ORDER.STATUS, order.status.name)
+            .set(ORDER.VERSION, order.version.value)
+            .execute()
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun update(order: Order) {
+        val updatedRows = dsl.update(ORDER)
+            .set(ORDER.STATUS, order.status.name)
+            .set(ORDER.VERSION, order.version.increment().value)
+            .where(ORDER.ID.eq(order.id.value))
+            .and(ORDER.VERSION.eq(order.version.value))
+            .execute()
+
+        if (updatedRows == 0) {
+            throw OptimisticLockingException("Order ${order.id} was modified by another transaction")
+        }
+        order.version = order.version.increment()
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun remove(order: Order) {
+        dsl.deleteFrom(ORDER_ITEM)
+            .where(ORDER_ITEM.ORDER_ID.eq(order.id.value))
+            .execute()
+        dsl.deleteFrom(ORDER)
+            .where(ORDER.ID.eq(order.id.value))
+            .execute()
+    }
+
+    private fun Record.toOrder() = Order(
+        id = OrderId(get(ORDER.ID)!!),
+        version = AggregateVersion(get(ORDER.VERSION)!!),
+        customerId = CustomerId(get(ORDER.CUSTOMER_ID)!!),
+        status = OrderStatus.valueOf(get(ORDER.STATUS)!!)
+    )
+}
+----
+
+The domain layer only sees the interface — it has no knowledge of jOOQ, SQL, or the database. Note that `remove` deletes the whole aggregate (order and order items) at once, as required by the aggregate rules.
+
+=== Domain Services
+
+Evans: _"Sometimes, it just isn't a thing."_ Some important domain operations are not a natural responsibility of an entity or a value object. Forcing them into an object distorts the model.
+
+A **Domain Service** is an operation offered as a standalone interface in the model. According to Evans, a good domain service has three characteristics:
+
+. The operation relates to a **domain concept** that is not a natural part of an entity or value object.
+. The interface is defined in terms of **other elements of the domain model**.
+. The operation is **stateless**.
+
+Give the service a name that is part of the Ubiquitous Language, and define its contract (what it requires and what it guarantees) in that language.
+
+[source,kotlin]
+----
+@Service
+class ShippingCostCalculator(
+    private val shippingRateRepository: ShippingRateRepository
+) {
+    fun calculate(order: Order, address: Address): Money {
+        val rate = shippingRateRepository.findRate(address.zone, order.totalWeight())
+        return rate.applyTo(order.totalAmount())
+    }
+}
+----
+
+When to use a Domain Service:
+
+* The logic involves **multiple aggregates** (e.g., transferring money between accounts)
+* The logic is a **domain concept** that doesn't belong to any single entity or value object (e.g., calculating shipping costs)
+* The logic needs **domain data from other aggregates** (e.g., looking up a shipping rate through a repository)
+
+Evans distinguishes three kinds of services, which map to the rings of the Onion Architecture:
+
+|===
+| Kind | Ring | Example
+
+| Domain Service
+| Domain
+| Calculating shipping costs; transferring funds between accounts
+
+| Application Service
+| Application
+| Use case "place order": load, call domain, save, publish
+
+| Infrastructure Service
+| Infrastructure
+| Sending an e-mail; publishing to Kafka
+|===
+
+=== Application Services
+
+An **Application Service** orchestrates a use case. It coordinates aggregates, repositories, and domain services. It is the entry point from the infrastructure layer into the domain.
+
+In Evans' Layered Architecture, the application layer _"defines the jobs the software is supposed to do and directs the expressive domain objects to work out problems. [...] This layer is kept thin. It does not contain business rules or knowledge, but only coordinates tasks and delegates work to collaborations of domain objects."_
+
+[source,kotlin]
+----
+@org.jmolecules.ddd.annotation.Service
+@Service
+@Transactional
+class OrderApplicationService(
+    private val orderRepository: OrderRepository,
+    private val customerRepository: CustomerRepository,
+    private val inventoryService: InventoryService,
+    private val publisher: DomainEventPublisher
+) {
+    fun placeOrder(cmd: PlaceOrderCommand): OrderId {
+        val customer = customerRepository.findById(cmd.customerId)
+            ?: throw IllegalStateException("Customer not found")
+
+        val order = Order(customerId = customer.id)
+        order.injectPublisher(publisher)
+
+        cmd.items.forEach { item ->
+            order.addItem(item.productId, item.quantity, item.price)
+        }
+
+        order.confirm()
+        orderRepository.create(order)
+        return order.id
+    }
+
+    @DomainEventHandler
+    fun onOrderConfirmed(event: OrderConfirmedEvent) {
+        inventoryService.reserveStock(event.orderId)
+    }
+}
+----
+
+Key points:
+
+* Application services contain **no business logic** — they delegate to aggregates and domain services
+* They handle **transaction management** (`@Transactional`)
+* They translate **commands** (external input) into domain operations
+* They **coordinate the use case**: loading aggregates, calling domain behavior, saving the result, and reacting to Domain Events
+* They have **no state** reflecting the business situation (only, if needed, the progress of a task)
+
+In `placeOrder`, the order is confirmed _before_ it is saved, so that the persisted state (`CONFIRMED`) and the Domain Event written to the outbox are committed in the same transaction.
+
+=== Factories
+
+When creating an entire, internally consistent aggregate — or a large value object — becomes complicated or reveals too much of the internal structure, a **Factory** provides encapsulation.
+
+Evans: _"Shift the responsibility for creating instances of complex objects and aggregates to a separate object, which may itself have no responsibility in the domain model but is still part of the domain design."_ A factory:
+
+* creates an **entire aggregate as a piece**, enforcing all its invariants — it never returns an invalid object
+* creates a **complex value object as a piece**
+* provides an interface that does not require the client to reference the concrete classes being instantiated
+
+[source,kotlin]
+----
+@Factory
+class OrderFactory {
+    companion object {
+        fun createOrder(customerId: CustomerId, items: List<OrderItemRequest>): Order {
+            require(items.isNotEmpty()) { "An order must contain at least one item" }
+            val order = Order(customerId = customerId)
+            items.forEach { request ->
+                order.addItem(request.productId, request.quantity, request.price)
+            }
+            return order
+        }
+
+        fun createFromImport(importData: ExternalOrderData): Order {
+            require(importData.lineItems.isNotEmpty()) { "Imported order ${importData.externalId} has no line items" }
+            val customer = CustomerId(importData.externalCustomerId)
+            val order = Order(customerId = customer)
+            importData.lineItems.forEach { line ->
+                order.addItem(
+                    ProductId(line.sku),
+                    line.quantity,
+                    Money(line.price, importData.currency)
+                )
+            }
+            return order
+        }
+    }
+}
+----
+
+A factory does not have to be a separate class. Evans names these options:
+
+* **Standalone factory** — a separate object, like `OrderFactory` above
+* **Factory method on the aggregate root** — e.g., `order.addItem(...)` creates an `OrderItem` inside the aggregate
+* **Factory method on another object** — an object that holds the information needed for creation, e.g., `customer.placeOrder(...)`
+* **Simple constructor** — sufficient when creation is trivial and no invariants span multiple objects
+
+Factories are also used for **reconstitution**: rebuilding an aggregate from its stored form (e.g., `Record.toOrder()` in the repository). Reconstitution does not assign a new identity and must not fail silently if the stored data violates an invariant.
+
+When to use a Factory:
+
+* Creation must **enforce invariants** spanning several objects (e.g., "an order must contain at least one item")
+* There are **multiple ways** to create the same aggregate (e.g., from a user request or from an import)
+* Creation requires **coordinating** multiple objects or translating external data into the model
+
+=== Modules
+
+Evans: _"Everyone uses modules, but few treat them as a full-fledged part of the model."_ A **Module** (also called a _package_) groups a cohesive set of domain concepts. Modules are not just a technical way of organizing code — they tell the story of the system.
+
+* Choose modules that contain a **cohesive set of concepts** and have **low coupling** to other modules in terms of concepts that can be understood independently
+* Give modules **names that are part of the Ubiquitous Language** (e.g., `order`, `payment`, `shipping` — not `util`, `helpers`, or `entities`)
+* Refactor modules together with the model — if a module no longer fits, the model has probably changed
+
+In this architecture, the packages below `domain` (see <<Package Structure>>) are the Modules. Organize them by domain concept, not by pattern type: do not create packages like `domain/entities` or `domain/valueobjects`.
+
+=== Putting the Patterns Together
+
+image::order-aggregate.svg[Order Aggregate]
+
+=== Anti-Pattern
+
+An anti-pattern is a bad implementation decision. In the following, we present three examples of anti-patterns. It is important to emphasize that these are not specific to DDD but are generally applicable.
+The first example is provided with a complete implementation.
+
+==== Anemic Domain Model
+
+Evans: _"The application was delivered, but with an anemic domain model that basically fulfilled the database access requirements of the application, with behavior supplied by a few SERVICES."_
+
+An anemic domain model is characterized by domain objects that primarily serve as data containers. Domain logic, business rules, and state changes are moved out of the domain objects into (domain) services.
+The following changes are implemented on some of the classes you have seen above.
+
+The aggregate reduces to
+
+[source,kotlin]
+----
+@AggregateRoot
+class Order(
+    @Identity val id: OrderId = OrderId(),
+    var version: AggregateVersion = AggregateVersion(),
+    var customerId: CustomerId,
+    var items: MutableList<OrderItem> = mutableListOf(),
+    var status: OrderStatus = OrderStatus.DRAFT
+)
+----
+
+and the referenced entity is impaired:
+
+[source,kotlin]
+----
+@Entity
+class OrderItem(
+    @Identity val lineNumber: Int,
+    var productId: ProductId,
+    var quantity: Int,
+    var price: Money
+)
+----
+
+A new domain service is needed:
+
+[source,kotlin]
+----
+@Service
+class OrderService(
+    private val publisher: DomainEventPublisher
+) {
+    fun addItem(
+        order: Order,
+        productId: ProductId,
+        quantity: Int,
+        price: Money
+    ) {
+        require(order.status == OrderStatus.DRAFT) {
+            "Cannot modify a confirmed order"
+        }
+        require(quantity > 0)
+
+        order.items.add(
+            OrderItem(
+                order.items.size + 1,
+                productId,
+                quantity,
+                price
+            )
+        )
+    }
+
+    fun changeQuantity(
+        order: Order,
+        lineNumber: Int,
+        quantity: Int
+    ) {
+        require(order.status == OrderStatus.DRAFT) {
+            "Cannot modify a confirmed order"
+        }
+        require(quantity > 0)
+
+        val item = requireNotNull(
+            order.items.find { it.lineNumber == lineNumber }
+        ) {
+            "Order ${order.id} has no line $lineNumber"
+        }
+
+        item.quantity = quantity
+    }
+
+    fun confirm(order: Order) {
+        require(order.status == OrderStatus.DRAFT) {
+            "Order ${order.id} is already confirmed"
+        }
+        require(order.items.isNotEmpty()) {
+            "Cannot confirm an empty order"
+        }
+
+        order.status = OrderStatus.CONFIRMED
+
+        publisher.publish(
+            OrderConfirmedEvent(
+                order.id,
+                order.customerId,
+                totalAmount(order)
+            )
+        )
+    }
+
+    fun totalAmount(order: Order): Money {
+        return order.items.fold(
+            Money(BigDecimal.ZERO, "USD")
+        ) { acc, item ->
+            acc.add(subtotal(item))
+        }
+    }
+
+    fun subtotal(item: OrderItem): Money {
+        return item.price.multiply(item.quantity)
+    }
+
+    fun totalWeight(order: Order): Weight {
+        // Berechnung des Gesamtgewichts
+        // der Bestellpositionen
+        TODO()
+    }
+}
+----
+
+And the existing domain service has to be extended:
+
+[source,kotlin]
+----
+@Service
+class ShippingCostCalculator(
+    private val shippingRateRepository: ShippingRateRepository,
+    private val orderService: OrderService
+) {
+    fun calculate(order: Order, address: Address): Money {
+        val rate = shippingRateRepository.findRate(
+            address.zone,
+            orderService.totalWeight(order)
+        )
+
+        return rate.applyTo(
+            orderService.totalAmount(order)
+        )
+    }
+}
+----
+
+What is so bad about this implementation?
+
+Here is a list of disadvantages:
+
+Aggregate and Entity:
+
+- No encapsulation of internal state.
+- No enforcement of domain invariants.
+- Direct manipulation of order items is possible (e.g. order status).
+
+Domain Services:
+
+- The additional OrderService leads to the separation of behaviour and data.
+- The existing ShippingCostCalculator has an additional dependency.
+- The "total price" calculation must be performed here.
+
+As mentioned at the beginning of this chapter, this example is an anti pattern not only if the underlying domain logic is modeled with domain-driven design.
+The shown implementations of aggregate, entity, and domain services are each known as anti pattern since the introduction of
+the object oriented paradigm:
+
+- The shown aggregate and the entity correspond to the term _"data class"_ (Michele Lanza, Radu Marinescu).
+- The shown new domain service corresponds to the term _"brain class"_ (Michele Lanza, Radu Marinescu).
+
+==== Primitive Obsession
+
+If you are not using value objects but build-in data types like double, String, etc.
+This example would be an anti pattern in DDD for so-called value objects but it is also valid for generic situations where the use of primitives instead
+of small objects for simple tasks (such as currency, ranges, special strings for phone numbers, etc.) is preferred.
+
+==== Missing Encapsulation
+
+The internal state of an entity can be directly manipulated from outside.
+
+== Dependency Inversion in Practice
+
+Onion Architecture relies on the **Dependency Inversion Principle**: high-level modules (domain) define interfaces, and low-level modules (infrastructure) implement them.
+
+=== Pattern 1: Repository Interface + Infrastructure Implementation
+
+The domain defines what it needs:
+
+[source,kotlin]
+----
+// Domain layer — the contract
+@Repository
+interface OrderRepository {
+    fun findById(id: OrderId): Order?
+    fun create(order: Order)
+    fun update(order: Order)
+    fun remove(order: Order)
+}
+----
+
+The infrastructure layer provides the implementation:
+
+[source,kotlin]
+----
+// Infrastructure layer — the implementation
+@Component
+class JooqOrderRepository(private val dsl: DSLContext) : OrderRepository {
+    override fun findById(id: OrderId): Order? {
+        return dsl.selectFrom(ORDER)
+            .where(ORDER.ID.eq(id.value))
+            .fetchOne()
+            ?.toOrder()
+    }
+    // ...
+}
+----
+
+The domain never imports jOOQ. If you switch to another ORM (e.g. JPA), only the infrastructure changes.
+
+=== Pattern 2: Domain Event Publisher Interface + Outbox Implementation
+
+The Domain Event Publisher is not one of Evans' building blocks. It is a technical mechanism (described e.g. by Vaughn Vernon) for handing Domain Events from the domain over to the infrastructure.
+
+The domain defines how to publish events:
+
+[source,kotlin]
+----
+// Domain layer
+interface DomainEventPublisher {
+    @org.jmolecules.event.annotation.DomainEventPublisher
+    fun publish(event: Any)
+}
+----
+
+The infrastructure provides a transactional outbox implementation:
+
+[source,kotlin]
+----
+// Infrastructure layer
+@Component
+class TransactionalDomainEventPublisher(
+    private val outboxRepository: OutboxRepository
+) : DomainEventPublisher {
+
+    @org.jmolecules.event.annotation.DomainEventPublisher
+    @Transactional(propagation = Propagation.MANDATORY)
+    override fun publish(event: Any) {
+        outboxRepository.create(event)
+    }
+}
+----
+
+The domain calls `publisher.publish(event)` without knowing whether the implementation writes to Kafka, a database outbox, or a log file.
+
+== Enforcing Architectural Boundaries
+
+Architecture rules are only useful if they are **automatically enforced**. Tools like **ArchUnit** (with jMolecules integration) can verify that your code follows the dependency rules at build time.
+
+[source,kotlin]
+----
+@AnalyzeClasses(
+    packages = ["com.example.myapp"],
+    importOptions = [ImportOption.DoNotIncludeTests::class]
+)
+internal class ArchitectureTest {
+
+    companion object {
+        private const val DOMAIN_PACKAGE = "..domain.."
+        private const val APPLICATION_PACKAGE = "..application.."
+
+        private val DOMAIN_ALLOWED = arrayOf(
+            DOMAIN_PACKAGE, "java..", "kotlin..",
+            "org.jmolecules..", "org.jetbrains.."
+        )
+
+        private val APPLICATION_ALLOWED = arrayOf(
+            APPLICATION_PACKAGE, DOMAIN_PACKAGE,
+            "java..", "kotlin..", "org.jmolecules..", "org.jetbrains..",
+            "org.slf4j..", "org.springframework.stereotype..",
+            "org.springframework.transaction.."
+        )
+    }
+
+    @ArchTest
+    val ddd: ArchRule = JMoleculesDddRules.all()
+
+    @ArchTest
+    val onion: ArchRule = JMoleculesArchitectureRules.ensureOnionSimple()
+
+    @ArchTest
+    val domainMustBeFrameworkFree: ArchRule = noClasses()
+        .that().resideInAPackage(DOMAIN_PACKAGE)
+        .should().dependOnClassesThat().resideOutsideOfPackages(*DOMAIN_ALLOWED)
+
+    @ArchTest
+    val applicationMustOnlyDependOnDomain: ArchRule = noClasses()
+        .that().resideInAPackage(APPLICATION_PACKAGE)
+        .should().dependOnClassesThat().resideOutsideOfPackages(*APPLICATION_ALLOWED)
+}
+----
+
+This test runs on every build. If someone adds a Spring import to a domain class, the build fails. The rules are:
+
+* `JMoleculesDddRules.all()` — verifies aggregates, entities, value objects, events, and repositories are used correctly
+* `JMoleculesArchitectureRules.ensureOnionSimple()` — enforces the three-ring dependency structure
+* Custom rules — define which packages each ring is allowed to depend on
+
+== Quick Reference
+
+|===
+| Pattern | Purpose | jMolecules Annotation
+
+| Entity
+| Object defined by its identity and lifecycle, not by its attributes
+| `@Entity`
+
+| Value Object
+| Immutable, identity-less object defined by its attributes
+| `@ValueObject`
+
+| Aggregate Root
+| Entity with global identity at the root of an aggregate; consistency boundary and the only entry point for state changes
+| `@AggregateRoot`
+
+| Identity
+| Identifier of an entity — global for aggregate roots, local for entities inside an aggregate
+| `@Identity`
+
+| Domain Event *
+| Something happened that domain experts care about; immutable record with timestamp and involved entities
+| `@DomainEvent`
+
+| Repository Interface
+| Collection-like access to aggregate roots; defined in the domain, implemented in infrastructure
+| `@Repository`
+
+| Domain Service
+| Stateless domain operation that is not a natural responsibility of an entity or value object
+| `@Service` (jMolecules)
+
+| Application Service
+| Use case orchestration; coordinates aggregates, repositories, and services
+| `@Service` + `@Transactional`
+
+| Factory
+| Creates complex aggregates or value objects as a whole, enforcing invariants
+| `@Factory`
+
+| Module
+| Cohesive group of domain concepts, named in the Ubiquitous Language
+| `@Module` (package level)
+
+| Domain Event Publisher (technical, not an Evans pattern)
+| Publishes domain events; interface in domain, implementation in infrastructure
+| `@DomainEventPublisher`
+|===
+
+Patterns marked with * were added by Evans in the _DDD Reference_ (2015) and are not part of the original book.
+
+== Further Reading
+
+* Eric Evans, _Domain-Driven Design: Tackling Complexity in the Heart of Software_ (Addison-Wesley, 2003)
+* Eric Evans, https://www.domainlanguage.com/ddd/reference/[_Domain-Driven Design Reference: Definitions and Pattern Summaries_] (2015) — includes Domain Events, Partnership, and Big Ball of Mud
+* Michele Lanza, Radu Marinescu, _Object-Oriented Metrics in Practice_ (Springer, 2006)
+* Vaughn Vernon, _Implementing Domain-Driven Design_ (2013)
+* Jeffrey Palermo, https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/[The Onion Architecture] (2008)
+* https://www.jmolecules.org/[jMolecules] — DDD and architecture annotations for the JVM
+* https://www.archunit.org/[ArchUnit] — Architecture testing for Java and Kotlin
+

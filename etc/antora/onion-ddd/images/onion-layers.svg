@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" contentStyleType="text/css" height="534px" preserveAspectRatio="none"
+     style="width:920px;height:534px;background:#FFFFFF;" version="1.1" viewBox="0 0 920 534" width="920px"
+     zoomAndPan="magnify">
+    <defs/>
+    <g><!--cluster Infrastructure-->
+        <g id="cluster_Infrastructure">
+            <rect fill="none" height="87" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:1;" width="907" x="7"
+                  y="7"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing"
+                  textLength="151.3135" x="384.8433" y="21.9951">Infrastructure Ring
+            </text>
+        </g><!--cluster Application-->
+        <g id="cluster_Application">
+            <rect fill="none" height="87" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:1;" width="357" x="92"
+                  y="127"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing"
+                  textLength="129.7393" x="205.6304" y="141.9951">Application Ring
+            </text>
+        </g><!--cluster Domain-->
+        <g id="cluster_Domain">
+            <rect fill="none" height="281" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:1;" width="493" x="207"
+                  y="247"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" font-weight="bold" lengthAdjust="spacing"
+                  textLength="169.0049" x="368.9976" y="261.9951">Domain Ring (center)
+            </text>
+        </g><!--entity REST-->
+        <g id="elem_REST">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="187.3779" x="22.5" y="42"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="167.3779"
+                  x="32.5" y="64.9951">REST / gRPC Controllers
+            </text>
+        </g><!--entity MQ-->
+        <g id="elem_MQ">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="214.9336" x="244.5" y="42"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="194.9336"
+                  x="254.5" y="64.9951">Message Queue Consumers
+            </text>
+        </g><!--entity DB-->
+        <g id="elem_DB">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="209.7109" x="495" y="42"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="189.7109"
+                  x="505" y="64.9951">Database Implementations
+            </text>
+        </g><!--entity External-->
+        <g id="elem_External">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="157.2041" x="740.5" y="42"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="137.2041"
+                  x="750.5" y="64.9951">External API Clients
+            </text>
+        </g><!--entity AppSvc-->
+        <g id="elem_AppSvc">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="161.709" x="271" y="162"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="141.709"
+                  x="281" y="184.9951">Application Services
+            </text>
+        </g><!--entity EventHandlers-->
+        <g id="elem_EventHandlers">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="126.9756" x="108.5" y="162"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="106.9756"
+                  x="118.5" y="184.9951">Event Handlers
+            </text>
+        </g><!--entity Agg-->
+        <g id="elem_Agg">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="137.3799" x="331.5" y="379"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117.3799"
+                  x="341.5" y="401.9951">Aggregate Roots
+            </text>
+        </g><!--entity Ent-->
+        <g id="elem_Ent">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="72.3838" x="234" y="476"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="52.3838"
+                  x="244" y="498.9951">Entities
+            </text>
+        </g><!--entity VO-->
+        <g id="elem_VO">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="116.8721" x="341.5" y="476"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="96.8721"
+                  x="351.5" y="498.9951">Value Objects
+            </text>
+        </g><!--entity Events-->
+        <g id="elem_Events">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="126.1758" x="494" y="476"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="106.1758"
+                  x="504" y="498.9951">Domain Events
+            </text>
+        </g><!--entity Repos-->
+        <g id="elem_Repos">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="169.4951" x="515.5" y="282"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="149.4951"
+                  x="525.5" y="304.9951">Repository Interfaces
+            </text>
+        </g><!--entity DomSvc-->
+        <g id="elem_DomSvc">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="137.8105" x="342" y="282"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="117.8105"
+                  x="352" y="304.9951">Domain Services
+            </text>
+        </g><!--entity Factories-->
+        <g id="elem_Factories">
+            <rect fill="#F1F1F1" height="36.2969" rx="2.5" ry="2.5" style="stroke:#181818;stroke-width:0.5;"
+                  width="83.9365" x="223" y="282"/>
+            <text fill="#000000" font-family="sans-serif" font-size="14" lengthAdjust="spacing" textLength="63.9365"
+                  x="233" y="304.9951">Factories
+            </text>
+        </g><!--link REST to AppSvc-->
+        <g id="link_REST_AppSvc">
+            <path d="M160.86,78.09 C187.97,88.88 222.99,103.65 253,119 C278.59,132.08 301.4334,146.0247 321.0734,158.6547 "
+                  fill="none" id="REST-to-AppSvc" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="326.12,161.9,320.7137,153.6676,321.9145,159.1956,316.3866,160.3964,326.12,161.9"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link MQ to AppSvc-->
+        <g id="link_MQ_AppSvc">
+            <path d="M352,78.16 C352,100.53 352,133.44 352,155.82 " fill="none" id="MQ-to-AppSvc"
+                  style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818" points="352,161.82,356,152.82,352,156.82,348,152.82,352,161.82"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link AppSvc to Agg-->
+        <g id="link_AppSvc_Agg">
+            <path d="M311.71,198.17 C293.8,205.68 272.43,214.47 253,222 C232.29,230.03 218.76,220.82 206,239 C185.83,267.74 186.34,288.91 206,318 C233.84,359.21 281.5773,377.4208 325.3873,386.5908 "
+                  fill="none" id="AppSvc-to-Agg" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="331.26,387.82,323.2704,382.061,326.3661,386.7956,321.6314,389.8913,331.26,387.82"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link AppSvc to Repos-->
+        <g id="link_AppSvc_Repos">
+            <path d="M400.48,198.12 C429.28,208.82 466.27,223.48 498,239 C524.39,251.91 548.0468,265.9323 568.2668,278.6123 "
+                  fill="none" id="AppSvc-to-Repos" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="573.35,281.8,567.8503,273.6297,569.114,279.1436,563.6001,280.4073,573.35,281.8"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link AppSvc to DomSvc-->
+        <g id="link_AppSvc_DomSvc">
+            <path d="M360.58,198.16 C371.77,220.53 388.5367,254.0734 399.7267,276.4534 " fill="none"
+                  id="AppSvc-to-DomSvc" style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="402.41,281.82,401.9628,271.9813,400.1739,277.3479,394.8074,275.559,402.41,281.82"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link Agg to Ent-->
+        <g id="link_Agg_Ent">
+            <path d="M376.46,415.2 C352.9,432.42 321.7146,455.2103 298.2146,472.3803 " fill="none" id="Agg-to-Ent"
+                  style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="293.37,475.92,302.9968,473.8402,297.4072,472.9703,298.2772,467.3807,293.37,475.92"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link Agg to VO-->
+        <g id="link_Agg_VO">
+            <path d="M400,415.42 C400,432.57 400,452.58 400,469.69 " fill="none" id="Agg-to-VO"
+                  style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818" points="400,475.69,404,466.69,400,470.69,396,466.69,400,475.69"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link Agg to Events-->
+        <g id="link_Agg_Events">
+            <path d="M428.43,415.2 C456.89,432.42 495.2664,455.6442 523.6464,472.8142 " fill="none" id="Agg-to-Events"
+                  style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818"
+                     points="528.78,475.92,523.1502,467.8388,524.502,473.3318,519.0091,474.6836,528.78,475.92"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link DomSvc to Agg-->
+        <g id="link_DomSvc_Agg">
+            <path d="M408.98,318.42 C407,335.57 404.6832,355.6202 402.6932,372.7302 " fill="none" id="DomSvc-to-Agg"
+                  style="stroke:#181818;stroke-width:1;"/>
+            <polygon fill="#181818" points="402,378.69,407.013,370.2124,402.5776,373.7235,399.0665,369.2882,402,378.69"
+                     style="stroke:#181818;stroke-width:1;"/>
+        </g><!--link DB to Repos-->
+        <g id="link_DB_Repos">
+            <path d="M600,78.12 C600,121.92 600,231.73 600,275.72 " fill="none" id="DB-to-Repos"
+                  style="stroke:#181818;stroke-width:1;stroke-dasharray:7.0,7.0;"/>
+            <polygon fill="#181818" points="600,281.72,604,272.72,600,276.72,596,272.72,600,281.72"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="76.9082"
+                  x="601" y="184.5669">implements
+            </text>
+        </g><!--link External to Repos-->
+        <g id="link_External_Repos">
+            <path d="M806.19,78.16 C783.35,108.38 733.48,172.59 686,222 C665.03,243.82 643.4706,262.8265 625.5406,277.9165 "
+                  fill="none" id="External-to-Repos" style="stroke:#181818;stroke-width:1;stroke-dasharray:7.0,7.0;"/>
+            <polygon fill="#181818"
+                     points="620.95,281.78,630.4115,279.0452,624.7755,278.5604,625.2602,272.9244,620.95,281.78"
+                     style="stroke:#181818;stroke-width:1;"/>
+            <text fill="#000000" font-family="sans-serif" font-size="13" lengthAdjust="spacing" textLength="76.9082"
+                  x="774" y="184.5669">implements
+            </text>
+        </g><!--SRC=[RL8zJyCm4DtpAqwTO6ZP6P3QfeWELJ-2kY26gxb6feuTsKv5XVZlN68xf1LPadltyjwzizr9wXejLY1CLHjDsXV-eWWi2O-wL9IvdbAZE659juGiuZ1QwgD5vsqZV6C9TbAN8q07D_Xt1loyxHR5Apn0kTlCOMwqjqOfikwz_QFj1TQAd6l5jmqrrF9SKoNMQXiuENeye2DOLhMYYaEWbypiIFaia1PVdgn61TFD4kPACYiGKYFx6KIPrhMIefFvop44OuWXL90zIq51bHl5MKJhCvl12-gFFc079UJAEJSLoc0ATu9PPEyxzzX8ncLfgKJFQpOc9c4i6cellOoJS17GFIfUuVhmoKSNMljrN62GxeOQpEVYGL5jdFJ6NlWaUPmZff1TvqhYQWUCzJjuHi4AQQQ-QgDt5s4yVaexMss7LNW5XFCDok0-0A8Vqxgo3Pw-EMaFXsY1tElcCvXCeYOyWamtoMNznVc__mi0]-->
+    </g>
+</svg>

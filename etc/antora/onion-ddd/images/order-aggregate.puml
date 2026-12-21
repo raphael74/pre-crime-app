@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+skinparam componentStyle rectangle
+
+rectangle "Order Aggregate" as Aggregate {
+    component "@AggregateRoot: Order" as Root
+    component "@Identity: OrderId" as Identity
+    component "@Entity: OrderItem" as Entity
+    component "@ValueObject: Money" as VO1
+    component "@ValueObject: AggregateVersion" as VO2
+    component "confirm()" as Behavior
+}
+
+component "@DomainEvent: OrderConfirmedEvent" as Event
+component "@Repository: OrderRepository" as Repo
+component "@Factory: OrderFactory" as Factory
+component "DomainEventPublisher" as Publisher
+component "@Service: ApplicationService" as AppSvc
+
+Behavior --> Event : publishes
+Aggregate --> Repo : persisted by
+Aggregate --> Factory : created by
+Aggregate --> Publisher : uses
+Event --> AppSvc : consumed by
+AppSvc --> Aggregate : orchestrates
+
+Factory ..> Aggregate : creates
+Repo ..> Aggregate : interface only
+@enduml

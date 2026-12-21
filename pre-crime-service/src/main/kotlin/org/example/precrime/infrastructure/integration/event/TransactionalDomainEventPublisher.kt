@@ -1,6 +1,7 @@
 package org.example.precrime.infrastructure.integration.event
 
 import org.example.precrime.domain.DomainEventPublisher
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxRepository
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Propagation

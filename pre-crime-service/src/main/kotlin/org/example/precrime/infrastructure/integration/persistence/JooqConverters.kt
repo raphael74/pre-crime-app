@@ -7,7 +7,7 @@ import org.example.precrime.domain.preapology.PreApologyId
 import org.example.precrime.domain.prearrest.PreArrestId
 import org.example.precrime.domain.statistic.StatisticId
 import org.example.precrime.domain.vision.VisionId
-import org.example.precrime.infrastructure.integration.event.OutboxId
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxId
 import org.jooq.impl.AbstractConverter
 import java.util.*
 

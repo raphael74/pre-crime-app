@@ -1,4 +1,4 @@
-package org.example.precrime.infrastructure.integration.event
+package org.example.precrime.infrastructure.integration.event.outbox
 
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled

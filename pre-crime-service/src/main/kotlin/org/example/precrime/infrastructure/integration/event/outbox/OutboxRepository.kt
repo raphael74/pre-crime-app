@@ -1,4 +1,4 @@
-package org.example.precrime.infrastructure.integration.event
+package org.example.precrime.infrastructure.integration.event.outbox
 
 import java.time.OffsetDateTime
 

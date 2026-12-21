@@ -9,6 +9,8 @@ import org.example.precrime.domain.prearrest.PreArrestId
 import org.example.precrime.domain.vision.CrimeForeseenEvent
 import org.example.precrime.domain.vision.CrimeType
 import org.example.precrime.domain.vision.VisionId
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxId
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxRepository
 import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 

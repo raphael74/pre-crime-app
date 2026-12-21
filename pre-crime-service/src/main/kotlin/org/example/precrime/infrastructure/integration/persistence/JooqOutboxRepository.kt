@@ -1,9 +1,9 @@
 package org.example.precrime.infrastructure.integration.persistence
 
-import org.example.precrime.infrastructure.integration.event.Outbox
-import org.example.precrime.infrastructure.integration.event.OutboxId
-import org.example.precrime.infrastructure.integration.event.OutboxRepository
-import org.example.precrime.infrastructure.integration.event.OutboxState
+import org.example.precrime.infrastructure.integration.event.outbox.Outbox
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxId
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxRepository
+import org.example.precrime.infrastructure.integration.event.outbox.OutboxState
 import org.example.precrime.infrastructure.integration.persistence.jooq.tables.references.OUTBOX
 import org.jooq.DSLContext
 import org.jooq.JSON

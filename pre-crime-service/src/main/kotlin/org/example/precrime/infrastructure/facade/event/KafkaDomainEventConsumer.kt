@@ -6,7 +6,8 @@ import org.example.precrime.application.PreCrimeApplicationService
 import org.example.precrime.domain.prearrest.PreArrestExecutedEvent
 import org.example.precrime.domain.vision.CrimeForeseenEvent
 import org.example.precrime.infrastructure.KafkaTopics
-import org.example.precrime.infrastructure.integration.event.IDEMPOTENCE_ID_HEADER
+import org.example.precrime.infrastructure.facade.event.inbox.InboxRepository
+import org.example.precrime.infrastructure.integration.event.outbox.IDEMPOTENCE_ID_HEADER
 import org.slf4j.LoggerFactory
 import org.springframework.kafka.annotation.BackOff
 import org.springframework.kafka.annotation.DltHandler

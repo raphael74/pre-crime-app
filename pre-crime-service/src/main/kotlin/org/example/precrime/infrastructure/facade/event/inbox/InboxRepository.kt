@@ -1,4 +1,4 @@
-package org.example.precrime.infrastructure.facade.event
+package org.example.precrime.infrastructure.facade.event.inbox
 
 import java.time.OffsetDateTime
 import java.util.*

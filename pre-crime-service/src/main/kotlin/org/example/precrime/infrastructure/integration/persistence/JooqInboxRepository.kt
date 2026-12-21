@@ -1,6 +1,6 @@
 package org.example.precrime.infrastructure.integration.persistence
 
-import org.example.precrime.infrastructure.facade.event.InboxRepository
+import org.example.precrime.infrastructure.facade.event.inbox.InboxRepository
 import org.example.precrime.infrastructure.integration.persistence.jooq.tables.references.INBOX
 import org.jooq.DSLContext
 import org.springframework.stereotype.Component

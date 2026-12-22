@@ -214,12 +214,16 @@
                             <modelPackage>org.example.precrime.infrastructure.facade.rest.model</modelPackage>
                             <configOptions>
                                 <interfaceOnly>true</interfaceOnly>
-                                <useSpringBoot3>true</useSpringBoot3>
+                                <useSpringBoot4>true</useSpringBoot4>
+                                <useJackson3>true</useJackson3>
+                                <useSwaggerUI>false</useSwaggerUI>
                                 <useTags>true</useTags>
+                                <useBeanValidation>false</useBeanValidation>
                                 <enumPropertyNaming>UPPERCASE</enumPropertyNaming>
                                 <generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
                                 <generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
                                 <documentationProvider>none</documentationProvider>
+                                <annotationLibrary>none</annotationLibrary>
                             </configOptions>
                         </configuration>
                     </execution>
